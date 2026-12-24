@@ -1,0 +1,29 @@
+{
+  "name": "laboratoriospincen-web",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=apps/web",
+    "build:web": "npm run build --workspace=apps/web",
+    "preview:web": "npm run preview --workspace=apps/web",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write \"**/*.{js,ts,jsx,tsx,json,md,yml,yaml,html,css}\"",
+    "db:migrate": "npm run db:migrate --workspace=apps/api",
+    "db:upgrade": "npm run db:upgrade --workspace=apps/api",
+    "db:downgrade": "npm run db:downgrade --workspace=apps/api"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "prettier-plugin-astro": "^0.14.1",
+    "prettier-plugin-tailwindcss": "^0.6.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "npm@10.8.2"
+}

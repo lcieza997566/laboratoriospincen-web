@@ -1,0 +1,84 @@
+---
+interface Props {
+  locale: 'es' | 'pt';
+  variant?: 'primary' | 'secondary';
+}
+
+const { locale, variant = 'primary' } = Astro.props;
+
+const t = {
+  es: {
+    title: '¿Listo para proteger tu hogar del dengue?',
+    subtitle: 'DiptoKill-Bt® llega en 24-48hs a CABA y GBA. Pedí tu gotero de 30 cc por WhatsApp o en nuestra tienda online.',
+    btn: 'Ir a la tienda',
+    wa: 'Pedir por WhatsApp',
+  },
+  pt: {
+    title: 'Pronto para proteger sua casa da dengue?',
+    subtitle: 'DiptoKill-Bt® chega em 24-48hs para CABA e GBA. Peça seu frasco de 30 cc pelo WhatsApp ou na loja online.',
+    btn: 'Ir para a loja',
+    wa: 'Pedir pelo WhatsApp',
+  },
+}[locale];
+
+const btnClass = variant === 'primary'
+  ? 'btn-primary'
+  : 'btn-secondary';
+---
+
+<section class="relative overflow-hidden section bg-primary-600">
+  <div class="absolute inset-0 opacity-20" aria-hidden="true">
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[1000px] bg-white/10 rounded-full blur-[120px] -z-10" />
+    <div class="absolute bottom-0 right-1/2 translate-x-1/2 w-[800px] h-[800px] bg-secondary-500/10 rounded-full blur-[100px] -z-10" />
+  </div>
+
+  <div class="container-custom relative z-10">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-sm font-medium border border-white/20 backdrop-blur-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+          Envío gratis en CABA y GBA
+        </span>
+        <h2 class="text-3xl md:text-4xl font-display font-bold text-white text-balance mb-6">{t.title}</h2>
+        <p class="text-lg text-primary-100 mb-8 max-w-lg leading-relaxed">{t.subtitle}</p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a href="/ventas/" class="w-full sm:w-auto btn btn-lg btn-primary">
+            {t.btn} →
+          </a>
+          <a href="https://wa.me/5491171102222?text=Hola! Quisiera pedir DiptoKill-Bt®" class="w-full sm:w-auto btn btn-lg btn-outline text-white border-white/30 hover:bg-white/10 focus-visible:ring-white/30" target="_blank" rel="noopener noreferrer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+            {t.wa}
+          </a>
+        </div>
+      </div>
+
+      <div class="hidden md:block relative">
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="relative w-full max-w-md">
+            <div class="absolute -inset-1 bg-gradient-to-r from-primary-500 to-accent-500 blur rounded-lg opacity-25" aria-hidden="true" />
+            <div class="relative bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-6 shadow-2xl">
+              <div class="flex items-center gap-3 mb-4 text-sm text-primary-100">
+                <svg class="w-5 h-5 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Envío 24-48hs</span>
+              </div>
+              <div class="p-4 bg-white/5 rounded-lg border border-white/10">
+                <div class="flex items-center gap-2 text-sm text-gray-200 mb-3">
+                  <span class="text-primary-400">✓</span>
+                  <span>Gotero 30 cc - B.t.i H-14</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-gray-200 mb-3">
+                  <span class="text-primary-400">✓</span>
+                  <span>Pago por transferencia o Mercado Pago</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-gray-200">
+                  <span class="text-primary-400">✓</span>
+                  <span>Registro ANMAT y PAMS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

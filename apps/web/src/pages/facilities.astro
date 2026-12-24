@@ -1,0 +1,142 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+
+const locale = (Astro.url.pathname.split('/')[2] || 'es') as 'es' | 'pt';
+
+const t = {
+  es: {
+    title: 'Facilities — Instalaciones Industriales',
+    description: 'Instalaciones de fermentación, bioterio y cultivo in vitro de Laboratorios Pincen en Ranelagh, Buenos Aires.',
+    heroTitle: 'Facilities',
+    heroSubtitle: 'Instalaciones industriales de fermentaciones de primer nivel.',
+    cultivo: 'Cultivo in vitro',
+    cultivoDesc: 'Laboratorio equipado para el cultivo celular y tejidos, con controles de esterilidad y condiciones asépticas.',
+    bioterio: 'Bioterio animal',
+    bioterioDesc: 'Instalaciones para investigación avanzada con animales, con protocolos de bienestar y bioseguridad.',
+    fermentacion: 'Fermentaciones industriales',
+    fermentacionDesc: 'Reactores y fermentadores para producción escalable de biolarvicidas y material genético.',
+    contacto: 'Visitar nuestras instalaciones',
+    btnContacto: 'Solicitar visita',
+  },
+  pt: {
+    title: 'Facilities — Instalações Industriais',
+    description: 'Instalações de fermentação, biotério e cultivo in vitro de Laboratorios Pincen em Ranelagh, Buenos Aires.',
+    heroTitle: 'Facilities',
+    heroSubtitle: 'Instalações industriais de fermentações de primeiro nível.',
+    cultivo: 'Cultivo in vitro',
+    cultivoDesc: 'Laboratório equipado para cultura celular e de tecidos, com controles de esterilidade e condições assépticas.',
+    bioterio: 'Biotério animal',
+    bioterioDesc: 'Instalações para pesquisa avançada com animais, com protocolos de bem-estar e biossegurança.',
+    fermentacion: 'Fermentações industriais',
+    fermentacionDesc: 'Reatores e fermentadores para produção escalável de biolarvicidas e material genético.',
+    contacto: 'Visitar nossas instalações',
+    btnContacto: 'Solicitar visita',
+  },
+}[locale];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Place',
+  'name': 'Laboratorios Pincen S.A. — Planta de Producción',
+  'address': {
+    '@type': 'PostalAddress',
+    'streetAddress': 'Calle 43 Nº 2843 esq. 129A',
+    'addressLocality': 'Ranelagh',
+    'addressRegion': 'Buenos Aires',
+    'postalCode': 'B1886BXE',
+    'addressCountry': 'AR',
+  },
+};
+
+const heroImage = '/laboratoriospincen-site/gallery/plataforma_reactores.png';
+---
+
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  image={heroImage}
+  locale={locale}
+  structuredData={structuredData}
+>
+  <Header locale={locale} currentPath={Astro.url.pathname} />
+
+  <section class="relative section py-20 lg:py-32">
+    <div class="container-custom">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div class="space-y-6 animate-slide-up">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
+            Facilities
+          </span>
+          <h1 class="text-4xl md:text-5xl font-display font-bold text-gray-900 text-balance leading-[1.1]">
+            {t.heroTitle}
+          </h1>
+          <p class="text-lg md:text-xl text-gray-600 max-w-lg leading-relaxed">
+            {t.heroSubtitle}
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 pt-6">
+            <a href={`/laboratoriospincen-site/${locale}/sobre-nosotros/`} class="w-full sm:w-auto btn btn-lg btn-primary">
+              {t.btnContacto} →
+            </a>
+          </div>
+        </div>
+
+        <div class="relative animate-scale-in" style="animation-delay: 100ms;">
+          <div class="aspect-video rounded-2xl overflow-hidden shadow-2xl border border-gray-200 group">
+            <img
+              src={heroImage}
+              alt="Plataforma de reactores y fermentadores"
+              width={800}
+              height={450}
+              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Facilities -->
+  <section class="section bg-gray-50">
+    <div class="container-custom">
+      <div class="grid md:grid-cols-3 gap-6">
+        {[
+          {
+            title: t.cultivo,
+            desc: t.cultivoDesc,
+            icon: 'flask',
+          },
+          {
+            title: t.bioterio,
+            desc: t.bioterioDesc,
+            icon: 'paw',
+          },
+          {
+            title: t.fermentacion,
+            desc: t.fermentacionDesc,
+            icon: 'factory',
+          },
+        ].map((item) => (
+          <article class="card-hover p-6 animate-fade-in">
+            <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600 mb-4">
+              {item.icon === 'flask' ? (
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 3V2m6-2l4 4m-6 2h9l-4 4m1 0l-4-4m5 8v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 01-1.41-0.57 2 2 0 010-2.81 8 8 0 002.53-0.91V15a8 8 0 000 16z"/></svg>
+              ) : item.icon === 'paw' ? (
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+              ) : (
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              )}
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">{item.title}</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">{item.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Footer locale={locale} />
+</BaseLayout>

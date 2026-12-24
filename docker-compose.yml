@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pincen-postgres
+    environment:
+      POSTGRES_USER: pincen
+      POSTGRES_PASSWORD: pincen_dev_change_me
+      POSTGRES_DB: diptokill
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pincen -d diptokill"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: pincen-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@laboratoriospincen.com.ar
+      PGADMIN_DEFAULT_PASSWORD: admin_dev_change_me
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  plausible:
+    image: plausible/analytics:latest
+    container_name: pincen-plausible
+    environment:
+      BASE_URL: http://localhost:4321
+      SECRET_KEY_BASE: plausible_dev_change_me_32_chars_min
+      ADMIN_USER_EMAIL: admin@laboratoriospincen.com.ar
+      ADMIN_USER_NAME: Admin
+      ADMIN_USER_PASSWORD: admin_dev_change_me
+    ports:
+      - "8000:8000"
+    depends_on:
+      - plausible-db
+      - plausible-events
+
+  plausible-db:
+    image: postgres:16-alpine
+    container_name: plausible-db
+    environment:
+      POSTGRES_USER: plausible
+      POSTGRES_PASSWORD: plausible_dev_change_me
+      POSTGRES_DB: plausible
+    volumes:
+      - plausible-db-data:/var/lib/postgresql/data
+
+  plausible-events:
+    image: clickhouse/clickhouse-server:latest
+    container_name: plausible-events
+    ports:
+      - "9000:9000"
+    volumes:
+      - plausible-events-data:/var/lib/clickhouse
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  plausible-db-data:
+  plausible-events-data:

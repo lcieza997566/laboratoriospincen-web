@@ -1,0 +1,140 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  canonical?: string;
+  noindex?: boolean;
+  nofollow?: boolean;
+  locale?: 'es' | 'pt';
+  structuredData?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description,
+  image = '/images/og-default.jpg',
+  canonical,
+  noindex = false,
+  nofollow = false,
+  locale = 'es',
+  structuredData,
+} = Astro.props;
+
+const siteUrl = 'https://www.laboratoriospincen.com.ar';
+const pageUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(image, siteUrl).href;
+
+const companyName = 'Laboratorios Pincen S.A.';
+const companyCuit = '30-70923985-2';
+const whatsappNumber = '5491171102222';
+---
+
+<!doctype html>
+<html lang={locale} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="canonical" href={pageUrl} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Primary Meta Tags -->
+    <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content={companyName} />
+    <meta property="og:locale" content={locale === 'es' ? 'es_AR' : 'pt_BR'} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={pageUrl} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Robots -->
+    <meta name="robots" content={`${noindex ? 'noindex' : 'index'},${nofollow ? 'nofollow' : 'follow'}`} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Fonts -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+
+    <!-- JSON-LD Structured Data -->
+    {structuredData && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
+
+    <!-- Organization Schema (always present) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Laboratorios Pincen S.A.",
+        "legalName": "Laboratorios Pincen S.A.",
+        "url": "https://www.laboratoriospincen.com.ar",
+        "logo": "https://www.laboratoriospincen.com.ar/laboratoriospincen-site/images/logo.svg",
+        "sameAs": [
+          "https://www.linkedin.com/company/laboratorios-pincen",
+          "https://www.instagram.com/laboratoriospincen",
+          "https://www.facebook.com/laboratoriospincen",
+          "https://www.youtube.com/@laboratoriospincen"
+        ],
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Calle 43 Nº 2843 esq. 129A",
+          "addressLocality": "Ranelagh",
+          "addressRegion": "Buenos Aires",
+          "postalCode": "B1886BXE",
+          "addressCountry": "AR"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+54-9-11-7110-2222",
+          "contactType": "customer service",
+          "availableLanguage": ["Spanish", "Portuguese"],
+          "hoursAvailable": "Mo-Fr 09:00-18:00"
+        },
+        "foundingDate": "2003",
+        "vatID": "AR-30-70923985-2"
+      }
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <slot name="header" />
+
+    <main id="main-content" class="flex-1" role="main">
+      <slot />
+    </main>
+
+    <slot name="footer" />
+
+    <!-- Global scripts -->
+    <script is:inline>
+      // Global event listeners, theme init, etc.
+      document.documentElement.classList.remove('no-js');
+      document.documentElement.classList.add('js');
+    </script>
+
+    <slot name="scripts" />
+  </body>
+</html>

@@ -1,0 +1,172 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import CallToAction from '@/components/CallToAction.astro';
+
+const locale = (Astro.url.pathname.split('/')[2] || 'es') as 'es' | 'pt';
+
+const t = {
+  es: {
+    title: 'DiptoKill-BT® — Biolarvicida para el control del dengue',
+    description: 'Biolarvicida avanzado a base de Bacillus thuringiensis israelensis (B.t.i H-14) para el control efectivo de larvas de mosquito Aedes aegypti. Registro ANMAT y PAMS.',
+    heroTitle: 'DiptoKill-BT®',
+    heroSubtitle: 'Biolarvicida avanzado para el control efectivo del mosquito Aedes aegypti.',
+    cta: 'Ver producto',
+    what: '¿Qué es DiptoKill-Bt®?',
+    whatDesc: 'DiptoKill-Bt es un bio-larvicida altamente eficaz compuesto por esporas bacterianas y cristales proteicos de Bacillus thuringiensis israelensis (B.t.i H-14), especialmente formulado para su aplicación en espejos de agua y zonas anegadas.',
+    problem: 'El problema: dengue y Aedes aegypti',
+    problemDesc: 'El dengue es una enfermedad viral transmitida por mosquitos cuya incidencia ha crecido de forma alarmante. El vector principal, Aedes aegypti, se ha adaptado a climas más templados, expandiéndose hacia el centro del país.',
+    solution: 'La solución: control larvario',
+    solutionDesc: 'Aplicar larvicidas en aguas estancadas evita el desarrollo de adultos transmisores. B.t.i es recomendado por la OMS para el control específico y seguro de dípteros.',
+    how: '¿Cómo actúa?',
+    howDesc: 'Las larvas ingieren los cristales y esporas. El pH alcalino del tracto digestivo disuelve los cristales y libera péptidos tóxicos que bloquean canales iónicos, causando la muerte entre 8 y 24 horas.',
+    buy: 'Comprar DiptoKill-Bt®',
+    buyDesc: 'Adquirí tu gotero de 30 cc en nuestra tienda online o por WhatsApp. Envío 24-48hs a CABA y GBA.',
+    btnStore: 'Ir a la tienda',
+    btnWa: 'Pedir por WhatsApp',
+    label: 'Producto',
+  },
+  pt: {
+    title: 'DiptoKill-BT® — Biolarvicida para o controle da dengue',
+    description: 'Biolarvicida avançado à base de Bacillus thuringiensis israelensis (B.t.i H-14) para o controle efetivo de larvas de mosquito Aedes aegypti.',
+    heroTitle: 'DiptoKill-BT®',
+    heroSubtitle: 'Biolarvicida avançado para o controle efetivo do mosquito Aedes aegypti.',
+    cta: 'Ver produto',
+    what: 'O que é o DiptoKill-Bt®?',
+    whatDesc: 'O DiptoKill-Bt é um bio-larvicida altamente eficaz composto por esporas bacterianas e cristais proteicos de Bacillus thuringiensis israelensis (B.t.i H-14).',
+    problem: 'O problema: dengue e Aedes aegypti',
+    problemDesc: 'A dengue é uma doença viral transmitida por mosquitos cuja incidência tem crescido de forma alarmante.',
+    solution: 'A solução: controle larvario',
+    solutionDesc: 'Aplicar larvicidas em águas estagnadas evita o desenvolvimento de adultos transmissores. B.t.i é recomendado pela OMS.',
+    how: 'Como age?',
+    howDesc: 'As larvas ingerem os cristais e esporos. O pH alcalino do trato digestivo dissolve os cristais e libera peptídeos tóxicos.',
+    buy: 'Comprar DiptoKill-Bt®',
+    buyDesc: 'Adquira seu frasco de 30 cc em nossa loja online ou pelo WhatsApp. Entrega em 24-48hs.',
+    btnStore: 'Ir para a loja',
+    btnWa: 'Pedir pelo WhatsApp',
+    label: 'Produto',
+  },
+}[locale];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  'name': 'DiptoKill-BT® Gotero 30 cc',
+  'image': 'https://www.laboratoriospincen.com.ar/laboratoriospincen-site/images/marbete-diptokill-bt-2026.png',
+  'description': t.heroSubtitle,
+  'brand': {
+    '@type': 'Brand',
+    'name': 'Laboratorios Pincen S.A.',
+  },
+  'offers': {
+    '@type': 'Offer',
+    'url': 'https://www.laboratoriospincen.com.ar/ventas/',
+    'priceCurrency': 'ARS',
+    'availability': 'https://schema.org/InStock',
+    'seller': {
+      '@type': 'Organization',
+      'name': 'Laboratorios Pincen S.A.',
+    },
+  },
+  'mainEntityOfPage': {
+    '@type': 'WebPage',
+    '@id': `https://www.laboratoriospincen.com.ar/laboratoriospincen-site/${locale}/diptokill-bt/`,
+  },
+};
+
+const heroImage = '/laboratoriospincen-site/gallery_gen/00ad0d3a03b13a87bfc01874c10b58d8_624x416_fit.jpg';
+---
+
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  image={heroImage}
+  locale={locale}
+  structuredData={structuredData}
+>
+  <Header locale={locale} currentPath={Astro.url.pathname} />
+
+  <section class="relative section py-20 lg:py-32">
+    <div class="container-custom">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div class="space-y-6 animate-slide-up">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
+            {t.label}
+          </span>
+          <h1 class="text-4xl md:text-5xl font-display font-bold text-gray-900 text-balance leading-[1.1]">
+            {t.heroTitle}
+          </h1>
+          <p class="text-lg md:text-xl text-gray-600 max-w-lg leading-relaxed">
+            {t.heroSubtitle}
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 pt-6">
+            <a href="/ventas/" class="w-full sm:w-auto btn btn-lg btn-primary">
+              {t.btnStore} →
+            </a>
+            <a href="https://wa.me/5491171102222?text=Hola! Quisiera información sobre DiptoKill-Bt®" class="w-full sm:w-auto btn btn-lg btn-outline" target="_blank" rel="noopener noreferrer">
+              {t.btnWa}
+            </a>
+          </div>
+        </div>
+
+        <div class="relative animate-scale-in" style="animation-delay: 100ms;">
+          <div class="aspect-video rounded-2xl overflow-hidden shadow-2xl border border-gray-200 group">
+            <img
+              src={heroImage}
+              alt="DiptoKill-Bt producto"
+              width={800}
+              height={450}
+              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What / Problem / Solution / How -->
+  <section class="section bg-gray-50">
+    <div class="container-custom">
+      <div class="grid md:grid-cols-2 gap-8">
+        <article class="card-hover p-6 animate-fade-in">
+          <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">{t.what}</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">{t.whatDesc}</p>
+        </article>
+
+        <article class="card-hover p-6 animate-fade-in" style="animation-delay: 100ms;">
+          <div class="w-10 h-10 rounded-lg bg-secondary-50 flex items-center justify-center text-secondary-600 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">{t.problem}</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">{t.problemDesc}</p>
+        </article>
+
+        <article class="card-hover p-6 animate-fade-in" style="animation-delay: 200ms;">
+          <div class="w-10 h-10 rounded-lg bg-accent-50 flex items-center justify-center text-accent-600 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">{t.solution}</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">{t.solutionDesc}</p>
+        </article>
+
+        <article class="card-hover p-6 animate-fade-in" style="animation-delay: 300ms;">
+          <div class="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center text-green-600 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2">{t.how}</h3>
+          <p class="text-sm text-gray-600 leading-relaxed">{t.howDesc}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <CallToAction locale={locale} variant="secondary" />
+
+  <Footer locale={locale} />
+</BaseLayout>

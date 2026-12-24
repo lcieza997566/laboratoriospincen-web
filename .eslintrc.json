@@ -1,0 +1,37 @@
+{
+  "root": true,
+  "env": {
+    "browser": true,
+    "es2022": true,
+    "node": true
+  },
+  "extends": [
+    "eslint:recommended",
+    "plugin:astro/recommended"
+  ],
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "ecmaVersion": 2022,
+    "sourceType": "module"
+  },
+  "plugins": [
+    "astro",
+    "@typescript-eslint"
+  ],
+  "rules": {
+    "astro/match-component-close-tag": "error",
+    "astro/no-duplicate-classes": "warn",
+    "@typescript-eslint/no-explicit-any": "warn",
+    "@typescript-eslint/no-unused-vars": "warn",
+    "no-console": "off",
+    "no-unused-vars": "off"
+  },
+  "ignorePatterns": [
+    "dist/",
+    "node_modules/",
+    ".astro/",
+    "apps/web/dist/",
+    "apps/api/.venv/",
+    "apps/api/__pycache__/"
+  ]
+}

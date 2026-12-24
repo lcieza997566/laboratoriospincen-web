@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DiptoKill-Cuidémonos del Dengue — Backend</title>
+  <meta name="description" content="Backend de la aplicación DiptoKill-Cuidémonos del Dengue. Endpoints para catálogo, pedidos, pagos y privacidad.">
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="marca"><span class="icono" aria-hidden="true">✓</span> DiptoKill-Bt® · Cuidémonos del Dengue</div>
+      <h1>API Backend</h1>
+      <p>Servidor de la aplicación Android «Cuidémonos del Dengue» de Laboratorios Pincen S.A.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="card destacada">
+      <p><span class="etiqueta">Endpoints públicos</span></p>
+      <ul>
+        <li><code>GET /health</code> — Estado de la API y configuración</li>
+        <li><code>GET /v1/catalog</code> — Catálogo de productos (requiere APP_API_KEY)</li>
+        <li><code>GET /v1/privacy</code> — Texto de política de privacidad</li>
+        <li><code>GET /v1/arbovirus</code> — Tablero epidemiológico (requiere APP_API_KEY)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <p><span class="etiqueta">Endpoints de pedidos</span></p>
+      <ul>
+        <li><code>POST /v1/quote</code> — Cotizar carrito (requiere APP_API_KEY)</li>
+        <li><code>POST /v1/orders</code> — Crear pedido (requiere APP_API_KEY)</li>
+        <li><code>GET /v1/orders/{code}</code> — Ver pedido (requiere APP_API_KEY + token)</li>
+        <li><code>POST /v1/orders/{code}/mercadopago</code> — Checkout Mercado Pago (requiere APP_API_KEY + token)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <p><span class="etiqueta">Páginas legales (Play Store)</span></p>
+      <ul>
+        <li><a href="/privacidad">Política de Privacidad</a></li>
+        <li><a href="/eliminar-datos">Eliminación de datos</a></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <p><span class="etiqueta">Panel de administración</span></p>
+      <ul>
+        <li><code>GET /admin/orders</code> — Listar pedidos (requiere ADMIN_API_KEY)</li>
+        <li><code>GET /admin/orders.csv</code> — Exportar CSV (requiere ADMIN_API_KEY)</li>
+        <li><code>GET /admin/funnel</code> — Embudo de compra (requiere ADMIN_API_KEY)</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p>© 2026 Laboratorios Pincen S.A. · DiptoKill-Bt® es una marca registrada de Laboratorios Pincen S.A.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@laboratoriospincen/ui/*": ["../../packages/ui/src/*"],
+      "@laboratoriospincen/config/*": ["../../packages/config/*"]
+    },
+    "strictNullChecks": true,
+    "noUncheckedIndexedAccess": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  },
+  "include": [
+    "src/**/*",
+    "astro.config.mjs",
+    ".astro/types.d.ts",
+    "env.d.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

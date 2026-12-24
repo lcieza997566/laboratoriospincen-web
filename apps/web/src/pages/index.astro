@@ -1,0 +1,204 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import CallToAction from '@/components/CallToAction.astro';
+
+const locale = (Astro.url.pathname.split('/')[2] || 'es') as 'es' | 'pt';
+
+const t = {
+  es: {
+    title: 'Laboratorios Pincen — Convirtiendo Ciencia en Realidad',
+    description: 'Biotecnología, investigación en epigenética y fabricación de biolarvicidas DiptoKill-Bt® desde Argentina. Control del mosquito Aedes aegypti y terapias de longevidad.',
+    heroTitle: 'Convirtiendo Ciencia en Realidad',
+    heroSubtitle: 'Transformando la innovación biotecnológica en soluciones concretas para la salud pública y el medio ambiente.',
+    cta: 'Conocer más',
+    featuresTitle: 'Tres pilares, una misión',
+    research: {
+      title: 'Investigación',
+      desc: 'Genética, epigenética, proteómica y terapia génica para comprender procesos biológicos complejos y desarrollar soluciones disruptivas.',
+    },
+    innovation: {
+      title: 'Innovación',
+      desc: 'Plataformas genéticas, soluciones terapéuticas y diagnósticos que integran biología sintética y edición génica.',
+    },
+    production: {
+      title: 'Producción',
+      desc: 'Biolarvicidas, vectores y material genético de alta calidad, con infraestructura escalable y estándares tecnológicos avanzados.',
+    },
+    diptokill: {
+      title: 'DiptoKill-BT®',
+      desc: 'Biolarvicida avanzado para el control del mosquito Aedes aegypti, vector del dengue. A base de Bacillus thuringiensis israelensis (B.t.i H-14).',
+      btn: 'Ver producto',
+    },
+    aging: {
+      title: 'Aging — Epigenética',
+      desc: 'Investigación en reprogramación celular parcial para revertir el envejecimiento epigenético. Plataforma ICER.',
+      btn: 'Ver más',
+    },
+    facilities: {
+      title: 'Bioterio y Facilities',
+      desc: 'Instalaciones de primer nivel para cultivo in vitro, bioterio animal y fermentaciones industriales.',
+      btn: 'Ver instalaciones',
+    },
+  },
+  pt: {
+    title: 'Laboratorios Pincen — Convertendo Ciência em Realidade',
+    description: 'Biotecnologia, pesquisa em epigenética e fabricação de biolarvicidas DiptoKill-Bt® na Argentina. Controle do mosquito Aedes aegypti e terapias de longevidade.',
+    heroTitle: 'Convertendo Ciência em Realidade',
+    heroSubtitle: 'Transformando a inovação biotecnológica em soluções concretas para a saúde pública e o meio ambiente.',
+    cta: 'Saber mais',
+    featuresTitle: 'Três pilares, uma missão',
+    research: {
+      title: 'Pesquisa',
+      desc: 'Genética, epigenética, proteômica e terapia gênica para compreender processos biológicos complexos e desenvolver soluções disruptivas.',
+    },
+    innovation: {
+      title: 'Inovação',
+      desc: 'Plataformas genéticas, soluções terapêuticas e diagnósticos que integram biologia sintética e edição gênica.',
+    },
+    production: {
+      title: 'Produção',
+      desc: 'Biolarvicidas, vetores e material genético de alta qualidade, com infraestrutura escalável e padrões tecnológicos avançados.',
+    },
+    diptokill: {
+      title: 'DiptoKill-BT®',
+      desc: 'Biolarvicida avançado para o controle do mosquito Aedes aegypti, vetor da dengue. À base de Bacillus thuringiensis israelensis (B.t.i H-14).',
+      btn: 'Ver produto',
+    },
+    aging: {
+      title: 'Aging — Epigenética',
+      desc: 'Pesquisa em reprogramação celular parcial para reverter o envelhecimento epigenético. Plataforma ICER.',
+      btn: 'Ver mais',
+    },
+    facilities: {
+      title: 'Biotério e Facilities',
+      desc: 'Instalações de primeiro nível para cultivo in vitro, biotério animal e fermentações industriais.',
+      btn: 'Ver instalações',
+    },
+  },
+}[locale];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  'name': 'Laboratorios Pincen S.A.',
+  'url': 'https://www.laboratoriospincen.com.ar',
+  'logo': 'https://www.laboratoriospincen.com.ar/laboratoriospincen-site/images/logo.svg',
+  'sameAs': [
+    'https://www.instagram.com/laboratoriospincen',
+    'https://www.facebook.com/laboratoriospincen',
+  ],
+};
+
+const heroImage = '/laboratoriospincen-site/gallery_gen/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
+---
+
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  image={heroImage}
+  locale={locale}
+  structuredData={structuredData}
+>
+  <Header locale={locale} currentPath={Astro.url.pathname} />
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden section pt-20 pb-32">
+    <div class="absolute inset-0 -z-10" aria-hidden="true">
+      <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-primary-50 rounded-full blur-3xl" />
+      <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-secondary-100 rounded-full blur-3xl" />
+    </div>
+
+    <div class="container-custom">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div class="space-y-6 animate-slide-up">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
+            <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
+            Biotech Argentina
+          </span>
+          <h1 class="text-5xl md:text-7xl font-display font-bold text-gray-900 text-balance leading-[1.1]">
+            {t.heroTitle}
+          </h1>
+          <p class="text-lg md:text-xl text-gray-600 max-w-xl leading-relaxed">
+            {t.heroSubtitle}
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 pt-2">
+            <a href={`/laboratoriospincen-site/${locale}/diptokill-bt/`} class="w-full sm:w-auto btn btn-lg btn-primary">
+              {t.diptokill.btn} →
+            </a>
+            <a href={`/laboratoriospincen-site/${locale}/sobre-nosotros/`} class="w-full sm:w-auto btn btn-lg btn-outline">
+              {t.cta}
+            </a>
+          </div>
+          <div class="mt-8 flex items-center gap-3 text-sm text-gray-500">
+            <span class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+              <span>Registro ANMAT y PAMS vigente</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="relative animate-scale-in" style="animation-delay: 100ms;">
+          <div class="relative h-[500px] rounded-2xl overflow-hidden shadow-xl border border-gray-100 group">
+            <img
+              src={heroImage}
+              alt={locale === 'es' ? 'Laboratorio Pincen - instalaciones' : 'Laboratório Pincen - instalações'}
+              width={800}
+              height={500}
+              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-gray-900/90 via-gray-900/20 to-transparent">
+              <h3 class="text-lg font-bold text-white">{locale === 'es' ? 'Planta de producción' : 'Planta de produção'}</h3>
+              <p class="text-sm text-gray-200">{locale === 'es' ? 'Ranelagh, Provincia de Buenos Aires' : 'Ranelagh, Província de Buenos Aires'}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action -->
+  <CallToAction locale={locale} variant="primary" />
+
+  <!-- Features -->
+  <section class="section bg-gray-50">
+    <div class="container-custom">
+      <div class="text-center max-w-3xl mx-auto mb-16 animate-fade-in">
+        <span class="text-primary-600 font-semibold tracking-wide uppercase text-sm">{t.featuresTitle}</span>
+        <h2 class="text-3xl md:text-4xl font-display font-bold text-gray-900 mt-2">{locale === 'es' ? 'Ciencia aplicada' : 'Ciência aplicada'}</h2>
+        <p class="text-gray-600 mt-4 max-w-lg mx-auto">
+          {locale === 'es'
+            ? 'Desarrollamos biotecnología de base con impacto real: desde el laboratorio hasta el territorio, con productos registrados y ciencia publicada.'
+            : 'Desenvolvemos biotecnologia de base com impacto real: do laboratório ao território, com produtos registrados e ciência publicada.'}
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        {[
+          t.research,
+          t.innovation,
+          t.production,
+        ].map((feature) => (
+          <article class="card-hover p-6 animate-fade-in">
+            <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600 mb-4">
+              {feature.title === 'Investigación' || feature.title === 'Pesquisa' ? (
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              ) : feature.title === 'Innovación' || feature.title === 'Inovação' ? (
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              ) : (
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19.428 15.428a2 2 0 00-1.023-.553l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5z"/></svg>
+              )}
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">{feature.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Footer locale={locale} />
+</BaseLayout>
