@@ -1,6 +1,6 @@
 # Referencia de la API — DiptoKill Backend
 
-Base URL: `https://www.laboratoriospincen.com.ar/api`
+Base URL: `https://diptokill-bt.com.ar/api`
 
 ## Autenticación
 

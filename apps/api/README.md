@@ -51,7 +51,7 @@ COMPANY_CUIT=30-70923985-2
 PAYMENT_ALIAS=tu_alias_mercadopago
 
 # URLs
-PUBLIC_BASE_URL=https://www.laboratoriospincen.com.ar
+PUBLIC_BASE_URL=https://diptokill-bt.com.ar
 PRIVACY_VERSION=1.0
 ```
 

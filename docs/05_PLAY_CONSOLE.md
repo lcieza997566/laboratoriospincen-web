@@ -38,9 +38,9 @@ La app declara los siguientes datos. Debe ser **coherente** con `privacidad.html
 
 | Política | URL | Estado |
 |----------|-----|--------|
-| Política de Privacidad | `https://www.laboratoriospincen.com.ar/api/privacidad` | ✅ |
-| Términos de Servicio | `https://www.laboratoriospincen.com.ar/terminos` | ⏳ Crear |
-| Eliminación de datos | `https://www.laboratoriospincen.com.ar/api/eliminar-datos` | ✅ |
+| Política de Privacidad | `https://diptokill-bt.com.ar/api/privacidad` | ✅ |
+| Términos de Servicio | `https://diptokill-bt.com.ar/terminos` | ⏳ Crear |
+| Eliminación de datos | `https://diptokill-bt.com.ar/api/eliminar-datos` | ✅ |
 
 ## 4. Requisitos técnicos
 

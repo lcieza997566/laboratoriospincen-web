@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     payment_alias: str = Field(default="")
 
     # --- URLs ---
-    public_base_url: str = Field(default="https://www.laboratoriospincen.com.ar")
+    public_base_url: str = Field(default="https://diptokill-bt.com.ar")
 
     # --- Privacidad ---
     privacy_version: str = Field(default="1.0")

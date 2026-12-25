@@ -108,7 +108,7 @@ Documentación para generar APK/AAB firmado: `apps/api/backend/docs/07_GENERAR_E
 
 ## Enlaces asociados
 
-- Web institucional: https://www.laboratoriospincen.com.ar
+- Web institucional: https://diptokill-bt.com.ar
 - E-commerce: /ventas (FastAPI backend)
 - App Play Console: DiptoKill-Cuidémonos (en evaluación)
 - RenovaCode Therapeutics: https://renova.laboratoriospincen.com.ar

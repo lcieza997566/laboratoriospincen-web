@@ -26,7 +26,7 @@ El ecosistema digital de Laboratorios Pincen S.A. consta de:
 ## Estructura de URLs
 
 ```
-https://www.laboratoriospincen.com.ar/
+https://diptokill-bt.com.ar/
 ├── /                     → Inicio (Astro)
 ├── /lineas-de-investigacion/ → Líneas de investigación (Astro)
 ├── /diptokill-bt/        → Producto DiptoKill-BT (Astro)

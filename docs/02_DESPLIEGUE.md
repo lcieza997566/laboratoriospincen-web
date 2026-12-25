@@ -20,7 +20,7 @@ Ir a **Settings > Secrets and variables > Actions** del repositorio y agregar:
 | `MESI_SSH_KEY` | `-----BEGIN OPENSSH PRIVATE KEY-----...` | Clave privada SSH (sin passphrase) |
 | `MESI_REMOTE_PATH` | `/home/tuusuario/public_html/laboratoriospincen-site/` | Ruta remota del sitio web |
 | `MESI_API_REMOTE_PATH` | `/home/tuusuario/api/` | Ruta remota de la API |
-| `PUBLIC_API_URL` | `https://www.laboratoriospincen.com.ar/api` | URL base de la API |
+| `PUBLIC_API_URL` | `https://diptokill-bt.com.ar/api` | URL base de la API |
 | `PUBLIC_APP_API_KEY` | `abc123...` | Clave pública para el frontend |
 | `PUBLIC_WHATSAPP_NUMBER` | `5491171102222` | Número de WhatsApp |
 | `PUBLIC_COMPANY_NAME` | `Laboratorios Pincen S.A.` | Nombre de la empresa |
@@ -102,10 +102,10 @@ sudo systemctl start diptokill-api
 ```nginx
 server {
     listen 443 ssl http2;
-    server_name www.laboratoriospincen.com.ar;
+    server_name diptokill-bt.com.ar;
 
-    ssl_certificate /etc/letsencrypt/live/www.laboratoriospincen.com.ar/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/www.laboratoriospincen.com.ar/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/diptokill-bt.com.ar/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/diptokill-bt.com.ar/privkey.pem;
 
     # Sitio estático (Astro)
     location / {
@@ -143,10 +143,10 @@ sudo systemctl reload nginx
 
 ```bash
 # Health check de la API
-curl https://www.laboratoriospincen.com.ar/api/health
+curl https://diptokill-bt.com.ar/api/health
 
 # Ver que el sitio está online
-curl -I https://www.laboratoriospincen.com.ar/
+curl -I https://diptokill-bt.com.ar/
 
 # Ver logs de la API
 sudo journalctl -u diptokill-api -f

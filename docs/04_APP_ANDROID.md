@@ -27,7 +27,7 @@ DiptoKill-Cuidemonos/
 | 64-bit only (arm64-v8a) | ⏳ Pendiente | Configurar `ndk { abiFilters }` |
 | App Bundle firmado (.aab) | ⏳ Pendiente | Crear `android/keystore.properties` y `release.properties` |
 | Data Safety Form | ⏳ Pendiente | Mapear a `privacidad.html` |
-| Privacy Policy URL | ✅ Listo | `https://www.laboratoriospincen.com.ar/api/privacidad` |
+| Privacy Policy URL | ✅ Listo | `https://diptokill-bt.com.ar/api/privacidad` |
 | Crash reporting | ⏳ Pendiente | Integrar Firebase Crashlytics |
 
 ## Generar APK/AAB firmado
