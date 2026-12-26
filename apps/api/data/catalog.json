@@ -11,10 +11,10 @@
       "short_description": "Gotero de 30 cc - Biolarvicida B.t.i H-14",
       "price": 8500,
       "list_price": 9500,
-      "image": "/laboratoriospincen-site/images/diptokill-bt-30cc.jpg",
+      "image": "/images/diptokill-bt-30cc.jpg",
       "images": [
-        "/laboratoriospincen-site/images/diptokill-bt-30cc.jpg",
-        "/laboratoriospincen-site/images/marbete-diptokill-bt-2026.png"
+        "/images/diptokill-bt-30cc.jpg",
+        "/images/marbete-diptokill-bt-2026.png"
       ],
       "category": "biolarvicidas",
       "tags": ["dengue", "mosquito", "larvicida", "biologico", "anmat"],
@@ -33,7 +33,7 @@
       "documents": [
         {
           "name": "Marbete DiptoKill-Bt 30 cc (2026)",
-          "url": "/laboratoriospincen-site/images/marbete-diptokill-bt-2026.png",
+          "url": "/images/marbete-diptokill-bt-2026.png",
           "type": "image"
         }
       ]

@@ -6,7 +6,7 @@ import preact from '@astrojs/preact';
 
 export default defineConfig({
   site: 'https://diptokill-bt.com.ar',
-  base: '/laboratoriospincen-site',
+  base: '/',
   output: 'static',
   trailingSlash: 'always',
   integrations: [
