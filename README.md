@@ -2,119 +2,109 @@
 
 Sitio institucional y e-commerce de **Laboratorios Pincen S.A.** — empresa de base tecnológica dedicada a la fabricación del Biolarvicida **DiptoKill-Bt®** (*Bacillus thuringiensis israelensis*), investigación en epigenética y asesoría en IP.
 
-## Estructura del repositorio (monorepo)
+## 🏗️ Arquitectura (Todo en Vercel)
+
+| Componente | Tecnología | Dónde se hostea |
+|------------|------------|-----------------|
+| Frontend institucional | Astro 4 (SSG) | Vercel Static |
+| API | FastAPI (Serverless Python) | Vercel Serverless Functions |
+| Base de datos | PostgreSQL | Vercel Postgres |
+| Pagos | Mercado Pago Checkout Pro | Externo |
+| Despliegue | Git push → Vercel | Automático |
+
+## 📁 Estructura del repositorio
 
 ```
 laboratoriospincen-web/
-├── apps/
-│   ├── web/           # Astro + Tailwind (sitio institucional + e-commerce frontend)
-│   └── api/           # FastAPI (backend: catálogo, cotizaciones, pedidos, Mercado Pago)
-├── packages/
-│   ├── ui/            # Componentes compartidos (Preact/React)
-│   └── config/        # Configuración compartida (Tailwind, ESLint, TypeScript)
-├── content/           # Contenido CMS (Markdown/MDX + JSON de productos)
-├── .github/workflows/ # CI/CD (GitHub Actions → deploy a Mesi vía rsync)
-├── docs/              # Documentación (despliegue, app Android, Play Console)
-└── docker-compose.yml # Servicios de desarrollo (PostgreSQL, pgAdmin, Plausible)
+├── apps/web/           # Astro (sitio institucional + frontend e-commerce)
+├── api/                # Funciones serverless de Python (Vercel)
+│   ├── health.py       # GET /api/health
+│   ├── catalog.py      # GET /api/catalog
+│   ├── quote.py        # POST /api/quote
+│   ├── orders.py       # POST /api/orders
+│   ├── order.py        # GET /api/order?code=
+│   ├── mercadopago.py  # POST /api/mercadopago (webhook)
+│   ├── db.py           # Conexión a PostgreSQL
+│   └── requirements.txt
+├── vercel.json         # Configuración de despliegue en Vercel
+├── vercel.env.example  # Variables de entorno para Vercel
+├── docker-compose.yml  # Desarrollo local (PostgreSQL, pgAdmin, Plausible)
+├── docs/               # Documentación (01-07)
+├── scripts/            # Scripts de utilidad (verificar_deploy.sh)
+└── content/            # Contenido CMS (Markdown/MDX + JSON de productos)
 ```
 
-## Stack
+## 🚀 Despliegue en Vercel
 
-| Capa | Tecnología |
-|------|------------|
-| Sitio web | **Astro 4** (SSG estático) + Tailwind CSS |
-| Interactividad | **Preact** (islands: carrito, checkout) |
-| Estilos | Tailwind CSS + @tailwindcss/typography |
-| Backend | **FastAPI** (Python) + SQLAlchemy + PostgreSQL |
-| CMS | Astro Content Collections (Markdown/MDX + JSON) |
-| Despliegue | GitHub Actions → rsync a Mesi (panel.com.ar) |
-| Pagos | Mercado Pago (Checkout Pro + webhooks) |
-| WhatsApp | `wa.me` para checkout alternativo y contacto |
+Ver [docs/06_DESPLIEGUE_VERCEL.md](docs/06_DESPLIEGUE_VERCEL.md) para la guía completa paso a paso.
 
-## Requisitos previos
+### Resumen rápido:
+1. Conectar repo `lcieza997566/laboratoriospincen-web` a Vercel
+2. Root Directory: `apps/web`, Build: `npm run build`, Output: `dist`
+3. Crear Vercel Postgres (`diptokill-db`)
+4. Agregar variables de entorno (ver `vercel.env.example`)
+5. Agregar dominios en Settings → Domains
+6. Configurar CNAME en panel de Mesi (panel.com.ar)
 
-- Node.js >= 20
-- Python >= 3.12
-- Docker + Docker Compose (opcional, para desarrollo local con PostgreSQL)
-- Acceso al panel de Mesi (panel.com.ar) con credenciales de SSH/FTP
+## 🌐 Dominios
 
-## Instalación local
+| Dominio | Propósito | DNS |
+|---------|-----------|-----|
+| `institucional.laboratoriospincen.com.ar` | Sitio principal | CNAME → Vercel |
+| `www.laboratoriospincen.com.ar` | Sitio principal (www) | CNAME → Vercel |
+| `diptokill-bt.com.ar` | Dominio raíz | CNAME → Vercel |
+| `ventas.diptokill-bt.com.ar` | E-commerce | CNAME → Vercel |
+| `renova.diptokill-bt.com.ar` | RenovaCode Therapeutics | CNAME → Vercel |
+
+## 🔑 Variables de entorno en Vercel
+
+Ver `vercel.env.example` para la lista completa.
+
+Variables críticas:
+- `APP_API_KEY` — Clave para autenticar llamadas al `/api/*`
+- `DATABASE_URL` — Conexión a Vercel Postgres
+- `MP_ACCESS_TOKEN` — Token de Mercado Pago
+- `MP_WEBHOOK_SECRET` — Secret para validar webhooks de MP
+- `WHATSAPP_NUMBER` — `5491171102222`
+- `COMPANY_NAME` — `Laboratorios Pincen S.A.`
+- `COMPANY_CUIT` — `30-70923985-2`
+
+## 🧪 Verificación del despliegue
 
 ```bash
-# Clonar el repositorio
-git clone https://github.com/lcieza997566/laboratoriospincen-web.git
-cd laboratoriospincen-web
+# Health check
+curl https://institucional.laboratoriospincen.com.ar/api/health
 
-# Instalar dependencias de Node
-npm install
+# Catálogo (requiere API key)
+curl -H "X-API-Key: e4a6868bd5bebf4fdfec501058b645162c7b840a6d7b3a5d9fafbddf8a3286bf" \
+  https://institucional.laboratoriospincen.com.ar/api/catalog
 
-# Instalar dependencias de Python (API)
-cd apps/api
-pip install -r requirements.txt
-cd ..
-
-# Copiar variables de entorno
-cp apps/api/.env.example apps/api/.env
-# Editar apps/api/.env con tus valores reales
-
-# Levantar servicios de desarrollo (PostgreSQL, pgAdmin, Plausible)
-docker-compose up -d
-
-# Ejecutar el sitio web en desarrollo
-npm run dev:web
-
-# Ejecutar la API en desarrollo
-npm run dev:api
+# Script de verificación completo
+./scripts/verificar_deploy.sh https://institucional.laboratoriospincen.com.ar
 ```
 
-## Scripts disponibles
-
-```bash
-# Desarrollo
-npm run dev:web        # Astro dev server (puerto 4321)
-npm run dev:api        # FastAPI dev server (puerto 8000)
-
-# Build
-npm run build:web      # Astro build estático (dist/)
-
-# Lint y formato
-npm run lint           # ESLint + Astro check
-npm run format         # Prettier
-
-# Base de datos (API)
-npm run db:migrate     # Alembic revision + migrate
-npm run db:upgrade     # Alembic upgrade head
-npm run db:downgrade   # Alembic downgrade -1
-```
-
-## Despliegue a Mesi
-
-1. Configurar secrets en GitHub Settings > Secrets and variables > Actions:
-   - `MESI_HOST` — host del servidor Mesi
-   - `MESI_USER` — usuario SSH
-   - `MESI_SSH_KEY` — clave privada SSH
-   - `MESI_REMOTE_PATH` — ruta remota del sitio web (ej: `/home/usuario/public_html/laboratoriospincen-site/`)
-   - `MESI_API_REMOTE_PATH` — ruta remota de la API
-   - `PUBLIC_API_URL`, `PUBLIC_APP_API_KEY`, etc.
-
-2. Hacer `push` a `main` → GitHub Actions build + deploy automático.
-
-## App Android (DiptoKill-Cuidémonos)
+## 📱 App Android (DiptoKill-Cuidémonos)
 
 El código de la app está en el repositorio separado:
 `https://github.com/lcieza997566/DiptoKill-Cuidemonos`
 
-Documentación para generar APK/AAB firmado: `apps/api/backend/docs/07_GENERAR_EL_APK.md`
+Ver [docs/04_APP_ANDROID.md](docs/04_APP_ANDROID.md) y [docs/05_PLAY_CONSOLE.md](docs/05_PLAY_CONSOLE.md).
 
-## Enlaces asociados
+## 📋 Plan de trabajo
 
-- Web institucional: https://diptokill-bt.com.ar
-- E-commerce: /ventas (FastAPI backend)
-- App Play Console: DiptoKill-Cuidémonos (en evaluación)
-- RenovaCode Therapeutics: https://renova.laboratoriospincen.com.ar
-- Panel hosting: https://panel.com.ar (Mesi)
-- GitHub: https://github.com/lcieza997566
+Ver [docs/07_PLAN_TRABAJO_DETALLADO.md](docs/07_PLAN_TRABAJO_DETALLADO.md) para el cronograma de las 4 fases:
+1. Sitio online en Vercel
+2. E-commerce B2C
+3. Mejoras estéticas y funcionales
+4. App en Play Store + vínculo RenovaCode
 
-## Licencia
+## 🔗 Enlaces asociados
 
-MIT License — ver archivo LICENSE (por agregar).
+- GitHub: https://github.com/lcieza997566/laboratoriospincen-web
+- App Android: https://github.com/lcieza997566/DiptoKill-Cuidemonos
+- RenovaCode Therapeutics: https://renovacodetherapeutics.com
+- Panel hosting Mesi: https://panel.com.ar
+
+## 📄 Licencia
+
+MIT License.
