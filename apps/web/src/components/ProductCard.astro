@@ -1,0 +1,134 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  listPrice?: number;
+  image: string;
+  category: string;
+  stock: number;
+  active: boolean;
+  featured: boolean;
+}
+
+const { id, name, description, price, listPrice, image, category, stock, active, featured } = Astro.props;
+
+const hasDiscount = listPrice && listPrice > price;
+const discountPct = hasDiscount ? Math.round((1 - price / listPrice) * 100) : 0;
+---
+
+<article
+  class={`card ${active ? 'card-hover' : 'opacity-50 grayscale'} p-0`}
+  aria-label={name}
+>
+  {featured && (
+    <span class="absolute top-2 right-2 z-10 bg-primary-600 text-white text-xs font-bold px-2 py-1 rounded-bl-lg rounded-tr-lg">
+      Destacado
+    </span>
+  )}
+
+  <div class="relative aspect-[4:5] overflow-hidden bg-gray-100">
+    <img
+      src={image}
+      alt={name}
+      width={400}
+      height={500}
+      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+      loading="lazy"
+      decoding="async"
+    />
+    {!active && (
+      <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+        <span class="text-white font-medium">Sin stock</span>
+      </div>
+    )}
+  </div>
+
+  <div class="p-4">
+    <div class="flex justify-between items-start mb-2">
+      <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+        {category}
+      </span>
+      {hasDiscount && (
+        <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded">
+          -{discountPct}%
+        </span>
+      )}
+    </div>
+
+    <h3 class="text-lg font-bold text-gray-900 mb-1">{name}</h3>
+    <p class="text-sm text-gray-600 mb-3 line-clamp-2">{description}</p>
+
+    <div class="flex items-baseline gap-2 mb-4">
+      <span class="text-xl font-bold text-gray-900">$ {price.toLocaleString('es-AR')}</span>
+      {hasDiscount && (
+        <span class="text-sm text-gray-400 line-through">$ {listPrice!.toLocaleString('es-AR')}</span>
+      )}
+    </div>
+
+    {active && stock > 0 ? (
+      <button
+        class="add-to-cart-btn w-full btn btn-primary py-3 text-sm"
+        data-product-id={id}
+        data-product-name={name}
+        data-product-price={price}
+        data-product-image={image}
+      >
+        Agregar al carrito
+      </button>
+    ) : (
+      <button class="w-full btn btn-disabled py-3 text-sm" disabled>
+        {stock === 0 ? 'Sin stock' : 'No disponible'}
+      </button>
+    )}
+  </div>
+</article>
+
+<script>
+  document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const product = {
+        id: btn.dataset.productId,
+        name: btn.dataset.productName,
+        price: parseInt(btn.dataset.productPrice),
+        image: btn.dataset.productImage,
+        quantity: 1
+      };
+
+      // Obtener carrito existente de localStorage
+      const cart = JSON.parse(localStorage.getItem('diptokill-cart') || '[]');
+
+      // Buscar si el producto ya está en el carrito
+      const existingIndex = cart.findIndex((item: any) => item.id === product.id);
+      if (existingIndex >= 0) {
+        cart[existingIndex].quantity += 1;
+      } else {
+        cart.push(product);
+      }
+
+      localStorage.setItem('diptokill-cart', JSON.stringify(cart));
+
+      // Disparar evento personalizado para actualizar el contador del carrito
+      window.dispatchEvent(new CustomEvent('cart-updated', { detail: { cart } }));
+
+      // Notificación visual simple
+      btn.textContent = '✓ Agregado';
+      btn.classList.replace('btn-primary', 'btn-secondary');
+      setTimeout(() => {
+        btn.textContent = 'Agregar al carrito';
+        btn.classList.replace('btn-secondary', 'btn-primary');
+      }, 1500);
+    });
+  });
+</script>
+
+<style>
+  .btn-disabled {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-medium rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    background-color: #e5e7eb;
+    color: #9ca3af;
+    border: none;
+    cursor: not-allowed;
+  }
+</style>

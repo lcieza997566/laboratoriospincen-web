@@ -4,6 +4,8 @@ interface Props {
   currentPath: string;
 }
 
+import CartIcon from '@/components/CartIcon.tsx';
+
 const { locale, currentPath } = Astro.props;
 
 const navLinks = [
@@ -70,6 +72,9 @@ const otherLabel = locale === 'es' ? 'Portugués' : 'Espanhol';
           </svg>
           {otherLabel}
         </a>
+
+        <!-- Cart Icon -->
+        <CartIcon locale={locale} />
 
         <!-- Mobile Menu Toggle -->
         <button
