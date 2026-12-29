@@ -2,82 +2,74 @@
 
 Sitio institucional y e-commerce de **Laboratorios Pincen S.A.** — empresa de base tecnológica dedicada a la fabricación del Biolarvicida **DiptoKill-Bt®** (*Bacillus thuringiensis israelensis*), investigación en epigenética y asesoría en IP.
 
-## 🏗️ Arquitectura (Todo en Vercel)
+## 🏗️ Arquitectura (Híbrida: Vercel + Railway/Render)
 
 | Componente | Tecnología | Dónde se hostea |
 |------------|------------|-----------------|
-| Frontend institucional | Astro 4 (SSG) | Vercel Static |
-| API | FastAPI (Serverless Python) | Vercel Serverless Functions |
-| Base de datos | PostgreSQL | Vercel Postgres |
+| Frontend institucional | Astro 4 (SSG) | **Vercel** (Static) |
+| API | FastAPI (Python) | **Railway** o **Render** (Serverless) |
+| Base de datos | PostgreSQL | **Railway Postgres** o **Render PostgreSQL** |
 | Pagos | Mercado Pago Checkout Pro | Externo |
-| Despliegue | Git push → Vercel | Automático |
+| Despliegue frontend | Git push → Vercel | Automático |
+| Despliegue API | Git push → Railway/Render | Automático |
 
 ## 📁 Estructura del repositorio
 
 ```
 laboratoriospincen-web/
 ├── apps/web/           # Astro (sitio institucional + frontend e-commerce)
-├── api/                # Funciones serverless de Python (Vercel)
-│   ├── health.py       # GET /api/health
-│   ├── catalog.py      # GET /api/catalog
-│   ├── quote.py        # POST /api/quote
-│   ├── orders.py       # POST /api/orders
-│   ├── order.py        # GET /api/order?code=
-│   ├── mercadopago.py  # POST /api/mercadopago (webhook)
-│   ├── db.py           # Conexión a PostgreSQL
-│   └── requirements.txt
+├── api/                # API FastAPI (desplegar en Railway/Render)
+│   ├── main.py         # App FastAPI principal (uvicorn)
+│   ├── index.py        # Handler para Vercel Python (fallback)
+│   ├── Dockerfile      # Docker para Railway/Render
+│   ├── Procfile        # Para Render y plataformas similares
+│   ├── railway.toml    # Configuración de Railway
+│   ├── requirements.txt
+│   ├── settings.py
+│   ├── db.py
+│   ├── models.py
+│   ├── catalog.py
+│   ├── orders.py
+│   ├── mercadopago.py
+│   ├── notify.py
+│   ├── validation.py
+│   └── .env.example
 ├── vercel.json         # Configuración de despliegue en Vercel
 ├── vercel.env.example  # Variables de entorno para Vercel
 ├── docker-compose.yml  # Desarrollo local (PostgreSQL, pgAdmin, Plausible)
-├── docs/               # Documentación (01-07)
-├── scripts/            # Scripts de utilidad (verificar_deploy.sh)
-└── content/            # Contenido CMS (Markdown/MDX + JSON de productos)
+├── docs/               # Documentación (01-08)
+├── scripts/            # Scripts de utilidad
+└── README.md
 ```
 
-## 🚀 Despliegue en Vercel
+## 🚀 Despliegue
 
-Ver [docs/06_DESPLIEGUE_VERCEL.md](docs/06_DESPLIEGUE_VERCEL.md) para la guía completa paso a paso.
+### Frontend (Vercel)
+Ver [docs/06_DESPLIEGUE_VERCEL.md](docs/06_DESPLIEGUE_VERCEL.md)
 
-### Resumen rápido:
-1. Conectar repo `lcieza997566/laboratoriospincen-web` a Vercel
-2. Root Directory: `apps/web`, Build: `npm run build`, Output: `dist`
-3. Crear Vercel Postgres (`diptokill-db`)
-4. Agregar variables de entorno (ver `vercel.env.example`)
-5. Agregar dominios en Settings → Domains
-6. Configurar CNAME en panel de Mesi (panel.com.ar)
+### API (Railway/Render)
+Ver [docs/08_DESPLIEGUE_API_RAILWAY.md](docs/08_DESPLIEGUE_API_RAILWAY.md)
 
-## 🌐 Dominios
+## 🔑 Variables de entorno
 
-| Dominio | Propósito | DNS |
-|---------|-----------|-----|
-| `institucional.laboratoriospincen.com.ar` | Sitio principal | CNAME → Vercel |
-| `www.laboratoriospincen.com.ar` | Sitio principal (www) | CNAME → Vercel |
-| `diptokill-bt.com.ar` | Dominio raíz | CNAME → Vercel |
-| `ventas.diptokill-bt.com.ar` | E-commerce | CNAME → Vercel |
-| `renova.diptokill-bt.com.ar` | RenovaCode Therapeutics | CNAME → Vercel |
+### Vercel (Frontend)
+Ver `vercel.env.example`
 
-## 🔑 Variables de entorno en Vercel
+### Railway/Render (API)
+Ver `api/.env.example`
 
-Ver `vercel.env.example` para la lista completa.
-
-Variables críticas:
-- `APP_API_KEY` — Clave para autenticar llamadas al `/api/*`
-- `DATABASE_URL` — Conexión a Vercel Postgres
-- `MP_ACCESS_TOKEN` — Token de Mercado Pago
-- `MP_WEBHOOK_SECRET` — Secret para validar webhooks de MP
-- `WHATSAPP_NUMBER` — `5491171102222`
-- `COMPANY_NAME` — `Laboratorios Pincen S.A.`
-- `COMPANY_CUIT` — `30-70923985-2`
-
-## 🧪 Verificación del despliegue
+## 🧪 Verificación
 
 ```bash
-# Health check
-curl https://institucional.laboratoriospincen.com.ar/api/health
+# Health check de la API (en Railway/Render)
+curl https://tu-api.up.railway.app/health
 
-# Catálogo (requiere API key)
-curl -H "X-API-Key: e4a6868bd5bebf4fdfec501058b645162c7b840a6d7b3a5d9fafbddf8a3286bf" \
-  https://institucional.laboratoriospincen.com.ar/api/catalog
+# Catálogo de productos
+curl -H "X-API-Key: TU_API_KEY" \
+  https://tu-api.up.railway.app/v1/catalog
+
+# Sitio frontend (Vercel)
+curl -I https://institucional.laboratoriospincen.com.ar
 
 # Script de verificación completo
 ./scripts/verificar_deploy.sh https://institucional.laboratoriospincen.com.ar
