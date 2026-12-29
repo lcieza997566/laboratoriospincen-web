@@ -10,18 +10,14 @@
       }
     },
     {
-      "src": "api/*.py",
+      "src": "api/index.py",
       "use": "@vercel/python"
     }
   ],
   "routes": [
     {
-      "src": "/api/(.*)/",
-      "dest": "/api/$1.py"
-    },
-    {
       "src": "/api/(.*)",
-      "dest": "/api/$1.py"
+      "dest": "/api/index.py"
     },
     {
       "src": "/(.*)",
