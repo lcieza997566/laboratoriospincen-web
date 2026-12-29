@@ -10,7 +10,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   integrations: [
-    tailwind({ applyBaseStyles: true }),
+    tailwind({ applyBaseStyles: false }),
     mdx(),
     sitemap({
       filter: (page) => !page.includes('/admin/') && !page.includes('/api/'),
