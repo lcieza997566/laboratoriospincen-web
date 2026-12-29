@@ -3,10 +3,12 @@ from __future__ import annotations
 import csv
 import html
 import io
+import json
 import secrets
 from _thread import LockType
 from contextlib import asynccontextmanager, contextmanager
 from functools import lru_cache
+from pathlib import Path
 from threading import Lock
 from typing import Any
 
@@ -168,7 +170,7 @@ def privacy(s: Settings = Depends(get_settings)):
 
 
 # Páginas legales en HTML (mismo contenido que site/, que se publica en GitHub Pages).
-SITE_DIR = ENV_PATH.parent.parent / "site"
+SITE_DIR = Path(__file__).resolve().parent.parent / "site"
 
 
 @app.get("/legal", response_class=HTMLResponse, include_in_schema=False)
@@ -307,7 +309,7 @@ def post_order(body: OrderIn, db: Session = Depends(get_db), s: Settings = Depen
         order, token = orders.create_order(db, s, body.model_dump())
     except orders.OrderError as exc:
         raise HTTPException(422, {"message": "Revisá los datos del pedido.", "errors": exc.errors}) from exc
-    db.add(Event(anon_id="server", name="order_created", props={"bottles": order.bottles, "total": order.total, "province": order.province}))
+    db.add(Event(anon_id="server", name="order_created", props=json.dumps({"bottles": order.bottles, "total": order.total, "province": order.province})))
     db.commit()
     _ensure_checkout(db, order, client)
     notify.send_order_email(s, order, "Pedido nuevo")
