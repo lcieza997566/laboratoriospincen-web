@@ -283,6 +283,105 @@ def admin_orders_api(status: str | None = None, limit: int = Query(100, le=500),
     return admin_orders(status, limit, db, _)
 
 
+# --- Webhook de Mercado Pago ---
+@app.post("/webhooks/mercadopago")
+@app.post("/api/webhooks/mercadopago")
+async def mercadopago_webhook(request: Request, db: Session = __import__('fastapi').Depends(get_db)):
+    """Webhook de Mercado Pago para notificaciones de pago."""
+    import hmac
+    import hashlib
+    import urllib.request
+    from datetime import datetime
+
+    webhook_secret = settings.mp_webhook_secret
+    if not webhook_secret:
+        raise HTTPException(503, "El webhook no está configurado (falta MP_WEBHOOK_SECRET).")
+
+    # Obtener datos del webhook
+    headers = dict(request.headers)
+    body = await request.body()
+    query_params = dict(request.query_params)
+
+    # Validar firma de Mercado Pago
+    x_signature = headers.get("x-signature", "")
+    x_request_id = headers.get("x-request-id", "")
+    data_id = query_params.get("data.id", "")
+
+    if not data_id:
+        try:
+            body_json = json.loads(body)
+            data_id = str((body_json.get("data") or {}).get("id", ""))
+        except Exception:
+            pass
+
+    if x_signature and data_id:
+        try:
+            parts = dict(pair.split("=", 1) for pair in x_signature.split(","))
+            ts = parts.get("ts", "")
+            v1 = parts.get("v1", "")
+            manifest = f"id:{data_id};request-id:{x_request_id};ts:{ts};"
+            expected_sig = hmac.new(
+                webhook_secret.encode("utf-8"),
+                manifest.encode("utf-8"),
+                hashlib.sha256,
+            ).hexdigest()
+            if not hmac.compare_digest(expected_sig, v1):
+                raise HTTPException(401, "Firma inválida.")
+        except (ValueError, AttributeError):
+            raise HTTPException(401, "Firma inválida.")
+
+    topic = query_params.get("type", "") or query_params.get("topic", "")
+    if topic != "payment" or not data_id:
+        return {"ignored": True}
+
+    # Consultar pago a Mercado Pago
+    mp_access_token = settings.mp_access_token
+    if not mp_access_token:
+        raise HTTPException(503, "Mercado Pago no está configurado.")
+
+    try:
+        req = urllib.request.Request(
+            f"https://api.mercadopago.com/v1/payments/{data_id}",
+            headers={"Authorization": f"Bearer {mp_access_token}"},
+        )
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            payment = json.loads(resp.read().decode())
+    except Exception as exc:
+        raise HTTPException(502, str(exc)[:200])
+
+    # Actualizar orden en la base de datos
+    external_reference = str(payment.get("external_reference", "")).upper()
+    payment_status = payment.get("status", "")
+
+    order = db.scalar(select(Order).where(Order.code == external_reference))
+    if order is None:
+        return {"ignored": True}
+
+    was_paid = order.status != "pago_pendiente" and order.paid_at is not None
+
+    if payment_status == "approved":
+        order.status = "pagado"
+        order.paid_at = datetime.now(timezone.utc)
+        order.mp_payment_id = str(payment.get("id", ""))
+    elif payment_status in ("in_process", "in_mediation"):
+        order.status = "pago_pendiente"
+        order.mp_payment_id = str(payment.get("id", ""))
+    else:
+        order.status = "pago_pendiente"
+        order.payment_note = f"Estado MP: {payment_status}"
+        order.mp_payment_id = str(payment.get("id", ""))
+
+    db.commit()
+
+    if order.status == "pagado" and not was_paid:
+        try:
+            send_order_email(settings, order, "PAGO CONFIRMADO")
+        except Exception:
+            pass
+
+    return {"result": order.status}
+
+
 # --- Páginas legales (HTML) ---
 @app.get("/privacidad", response_class=HTMLResponse)
 def privacidad_html():
