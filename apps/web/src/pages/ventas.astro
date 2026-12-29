@@ -498,9 +498,8 @@ const cartCount = localStorage ? (JSON.parse(localStorage.getItem('diptokill-car
         // Store order data in session for checkout page
         sessionStorage.setItem('diptokill-pending-order', JSON.stringify(orderData));
 
-        // Redirect to checkout (placeholder for now)
-        alert('La funcionalidad de checkout estará disponible próximamente. Por ahora podés contactarnos por WhatsApp para completar tu pedido.');
-        window.location.href = 'https://wa.me/5491171102222?text=Hola! Quisiera realizar un pedido de DiptoKill-Bt®';
+        // Redirect to checkout page
+        window.location.href = '/checkout/';
       });
     }
   </script>

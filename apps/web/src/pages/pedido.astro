@@ -1,0 +1,319 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import CartIcon from '@/components/CartIcon.tsx';
+
+const locale = (Astro.url.pathname.split('/')[1] || 'es') as 'es' | 'pt';
+
+const t = {
+  es: {
+    title: 'Estado del Pedido — DiptoKill-BT®',
+    description: 'Consultá el estado de tu pedido de DiptoKill-Bt®.',
+    heroTitle: 'Estado del pedido',
+    heroSubtitle: 'Ingresá tu código de pedido para consultar su estado.',
+    formTitle: 'Consultar pedido',
+    codeLabel: 'Código de pedido',
+    codePlaceholder: 'Ej: DK-A1B2C3D4',
+    tokenLabel: 'Token de acceso',
+    tokenPlaceholder: 'Recibido por email al realizar tu compra',
+    btnConsultar: 'Consultar estado',
+    orderNotFound: 'Pedido no encontrado',
+    orderNotFoundMsg: 'No se encontró un pedido con ese código y token. Verificá los datos e intentá de nuevo.',
+    orderDetails: 'Detalles del pedido',
+    orderCode: 'Código',
+    orderStatus: 'Estado',
+    orderDate: 'Fecha',
+    orderTotal: 'Total',
+    orderPayment: 'Método de pago',
+    orderItems: 'Productos',
+    statusNuevo: 'Nuevo',
+    statusPagoPendiente: 'Pago pendiente',
+    statusPagado: 'Pagado',
+    statusEnPreparacion: 'En preparación',
+    statusDespachado: 'Despachado',
+    statusEntregado: 'Entregado',
+    statusCancelado: 'Cancelado',
+    statusAnulado: 'Anulado',
+    backToStore: 'Volver a la tienda',
+    contactWhatsApp: 'Contactar por WhatsApp',
+    trackingCode: 'Código de seguimiento',
+    trackingNotAvailable: 'No disponible aún',
+    whatsappMessage: 'Hola! Quisiera consultar por mi pedido {code}.',
+  },
+  pt: {
+    title: 'Estado do Pedido — DiptoKill-BT®',
+    description: 'Consulte o status do seu pedido de DiptoKill-Bt®.',
+    heroTitle: 'Status do pedido',
+    heroSubtitle: 'Insira seu código de pedido para consultar o status.',
+    formTitle: 'Consultar pedido',
+    codeLabel: 'Código do pedido',
+    codePlaceholder: 'Ex: DK-A1B2C3D4',
+    tokenLabel: 'Token de acesso',
+    tokenPlaceholder: 'Recebido por email ao realizar sua compra',
+    btnConsultar: 'Consultar status',
+    orderNotFound: 'Pedido não encontrado',
+    orderNotFoundMsg: 'Não foi encontrado um pedido com esse código e token. Verifique os dados e tente novamente.',
+    orderDetails: 'Detalhes do pedido',
+    orderCode: 'Código',
+    orderStatus: 'Status',
+    orderDate: 'Data',
+    orderTotal: 'Total',
+    orderPayment: 'Método de pagamento',
+    orderItems: 'Produtos',
+    statusNuevo: 'Novo',
+    statusPagoPendiente: 'Pagamento pendente',
+    statusPagado: 'Pago',
+    statusEnPreparacion: 'Em preparação',
+    statusDespachado: 'Despachado',
+    statusEntregado: 'Entregue',
+    statusCancelado: 'Cancelado',
+    statusAnulado: 'Anulado',
+    backToStore: 'Voltar à loja',
+    contactWhatsApp: 'Contatar pelo WhatsApp',
+    trackingCode: 'Código de rastreamento',
+    trackingNotAvailable: 'Não disponível ainda',
+    whatsappMessage: 'Olá! Gostaria de consultar sobre meu pedido {code}.',
+  },
+}[locale];
+
+const statusLabels = {
+  es: {
+    nuevo: 'Nuevo',
+    pago_pendiente: 'Pago pendiente',
+    pagado: 'Pagado',
+    en_preparacion: 'En preparación',
+    despachado: 'Despachado',
+    entregado: 'Entregado',
+    cancelado: 'Cancelado',
+    anulado: 'Anulado',
+  },
+  pt: {
+    nuevo: 'Novo',
+    pago_pendiente: 'Pagamento pendente',
+    pagado: 'Pago',
+    en_preparacion: 'Em preparação',
+    despachado: 'Despachado',
+    entregado: 'Entregue',
+    cancelado: 'Cancelado',
+    anulado: 'Anulado',
+  },
+}[locale];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  'name': 'Estado del Pedido — DiptoKill-BT®',
+  'url': 'https://diptokill-bt.com.ar/pedido/',
+};
+
+const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('diptokill-last-order') : null;
+---
+
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  locale={locale}
+  structuredData={structuredData}
+>
+  <Header locale={locale} currentPath={Astro.url.pathname} />
+
+  <section class="section py-20">
+    <div class="container-custom">
+      <div class="max-w-2xl mx-auto">
+        <div class="space-y-6">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
+            Consulta
+          </span>
+          <h1 class="text-3xl font-display font-bold text-gray-900">{t.heroTitle}</h1>
+          <p class="text-lg text-gray-600">{t.heroSubtitle}</p>
+        </div>
+
+        <!-- Formulario de consulta -->
+        <div class="card p-6">
+          <h2 class="text-lg font-bold text-gray-900 mb-4">{t.formTitle}</h2>
+          <form id="consultar-form" class="space-y-4">
+            <div>
+              <label class="label">{t.codeLabel}</label>
+              <input type="text" name="code" id="order-code" class="input" required placeholder={t.codePlaceholder} />
+            </div>
+            <div>
+              <label class="label">{t.tokenLabel}</label>
+              <input type="text" name="token" id="order-token" class="input" required placeholder={t.tokenPlaceholder} />
+            </div>
+            <button type="submit" class="w-full btn btn-primary py-3">
+              {t.btnConsultar}
+            </button>
+          </form>
+        </div>
+
+        <!-- Resultado (oculto por defecto) -->
+        <div id="order-result" class="hidden">
+          <div class="card p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">{t.orderDetails}</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <p class="text-xs text-gray-500 uppercase">{t.orderCode}</p>
+                <p class="text-lg font-mono font-bold text-gray-900" id="result-code">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 uppercase">{t.orderStatus}</p>
+                <span id="result-status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">
+                  -
+                </span>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 uppercase">{t.orderDate}</p>
+                <p class="text-lg font-mono font-bold text-gray-900" id="result-date">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 uppercase">{t.orderTotal}</p>
+                <p class="text-lg font-mono font-bold text-gray-900" id="result-total">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 uppercase">{t.orderPayment}</p>
+                <p class="text-lg font-medium text-gray-900" id="result-payment">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 uppercase">{t.trackingCode}</p>
+                <p class="text-lg font-medium text-gray-900" id="result-tracking">{t.trackingNotAvailable}</p>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">{t.orderItems}</h3>
+              <div id="result-items" class="space-y-3">
+                <!-- Items injected by JS -->
+              </div>
+            </div>
+
+            <div class="flex gap-3 pt-6 border-t border-gray-100">
+              <button id="btn-whatsapp" class="flex-1 btn btn-outline text-white border-white/30 hover:bg-white/10 py-3">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+                {t.contactWhatsApp}
+              </button>
+              <button id="btn-back" class="flex-1 btn btn-primary py-3">
+                {t.backToStore}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div id="order-error" class="hidden p-4 rounded-lg bg-red-50 border border-red-200">
+          <h3 class="text-sm font-bold text-red-800 mb-2">{t.orderNotFound}</h3>
+          <p class="text-sm text-red-700">{t.orderNotFoundMsg}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer locale={locale} />
+
+  <script is:inline>
+    // Verificar si hay un pedido reciente en sessionStorage
+    const orderCodeRaw = sessionStorage.getItem('diptokill-last-order');
+    if (orderCodeRaw) {
+      try {
+        const orderData = JSON.parse(orderCodeRaw);
+        // Auto-completar el formulario con el código
+        const codeInput = document.getElementById('order-code');
+        const tokenInput = document.getElementById('order-token');
+        if (codeInput && orderData.code) codeInput.value = orderData.code;
+        if (tokenInput && orderData.token) tokenInput.value = orderData.token;
+        // Auto-consultar
+        const form = document.getElementById('consultar-form');
+        if (form) form.dispatchEvent(new Event('submit'));
+      } catch (e) {
+        console.error('Error parsing order data', e);
+      }
+    }
+
+    // Manejar envío del formulario
+    const form = document.getElementById('consultar-form');
+    const resultDiv = document.getElementById('order-result');
+    const errorDiv = document.getElementById('order-error');
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const code = document.getElementById('order-code').value;
+        const token = document.getElementById('order-token').value;
+        
+        // Ocultar resultados previos
+        if (resultDiv) resultDiv.classList.add('hidden');
+        if (errorDiv) errorDiv.classList.add('hidden');
+
+        try {
+          const API_BASE_URL = import.meta.env.PUBLIC_API_URL || 'https://institucional.laboratoriospincen.com.ar/api';
+          const APP_API_KEY = import.meta.env.PUBLIC_APP_API_KEY || '';
+
+          const response = await fetch(`${API_BASE_URL}/orders/${code}`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-API-Key': APP_API_KEY,
+              'X-Order-Token': token,
+            },
+          });
+
+          if (response.status === 404) {
+            if (errorDiv) errorDiv.classList.remove('hidden');
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error('Error al consultar el pedido');
+          }
+
+          const order = await response.json();
+
+          // Mostrar resultados
+          document.getElementById('result-code').textContent = order.code;
+          document.getElementById('result-status').textContent = '{t.statusLabels[order.status] || order.status}';
+          document.getElementById('result-date').textContent = order.created_at ? new Date(order.created_at).toLocaleDateString('es-AR') : '-';
+          document.getElementById('result-total').textContent = '$ ' + order.total.toLocaleString();
+          document.getElementById('result-payment').textContent = order.payment_method || '-';
+          document.getElementById('result-tracking').textContent = order.tracking_code || '{t.trackingNotAvailable}';
+
+          // Renderizar items
+          const itemsContainer = document.getElementById('result-items');
+          if (itemsContainer && order.items) {
+            itemsContainer.innerHTML = order.items.map(item => `
+              <div class="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
+                <span class="text-gray-600">${item.quantity}x</span>
+                <span class="flex-1">${item.name}</span>
+                <span class="font-medium text-gray-900">$ ${(item.unit_price * item.quantity).toLocaleString()}</span>
+              </div>
+            `).join('');
+          }
+
+          // Configurar WhatsApp
+          const whatsappBtn = document.getElementById('btn-whatsapp');
+          if (whatsappBtn) {
+            const msg = '{t.whatsappMessage}'.replace('{code}', order.code);
+            whatsappBtn.onclick = () => {
+              window.open(`https://wa.me/5491171102222?text=${encodeURIComponent(msg)}`, '_blank');
+            };
+          }
+
+          if (resultDiv) resultDiv.classList.remove('hidden');
+
+        } catch (error) {
+          console.error(error);
+          if (errorDiv) errorDiv.classList.remove('hidden');
+        }
+      });
+    }
+
+    // Botón volver a la tienda
+    const btnBack = document.getElementById('btn-back');
+    if (btnBack) {
+      btnBack.addEventListener('click', () => {
+        window.location.href = '/ventas/';
+      });
+    }
+  </script>
+</BaseLayout>
