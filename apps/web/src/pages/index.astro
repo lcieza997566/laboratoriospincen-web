@@ -4,7 +4,8 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import CallToAction from '@/components/CallToAction.astro';
 
-const locale = (Astro.url.pathname.split('/')[2] || 'es') as 'es' | 'pt';
+const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
+const base = locale === 'pt' ? '/pt' : '';
 
 const t = {
   es: {
@@ -124,10 +125,10 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
             {t.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-2">
-            <a href={`/${locale}/diptokill-bt/`} class="w-full sm:w-auto btn btn-lg btn-primary">
+            <a href={`${base}/diptokill-bt/`} class="w-full sm:w-auto btn btn-lg btn-primary">
               {t.diptokill.btn} →
             </a>
-            <a href={`/${locale}/sobre-nosotros/`} class="w-full sm:w-auto btn btn-lg btn-outline">
+            <a href={`${base}/sobre-nosotros/`} class="w-full sm:w-auto btn btn-lg btn-outline">
               {t.cta}
             </a>
           </div>

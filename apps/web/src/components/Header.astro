@@ -4,22 +4,22 @@ interface Props {
   currentPath: string;
 }
 
-import CartIcon from '@/components/CartIcon.tsx';
+import CartIcon from '@/components/CartIcon.astro';
 
 const { locale, currentPath } = Astro.props;
+const base = locale === 'pt' ? '/pt' : '';
+const companyName = 'Laboratorios Pincen S.A.';
 
 const navLinks = [
-  { href: `/${locale}/`, label: locale === 'es' ? 'Inicio' : 'Início' },
-  { href: `/${locale}/lineas-de-investigacion/`, label: locale === 'es' ? 'Líneas de Investigación' : 'Linhas de Pesquisa' },
+  { href: `${base}/`, label: locale === 'es' ? 'Inicio' : 'Início' },
+  { href: `${base}/lineas-de-investigacion/`, label: locale === 'es' ? 'Líneas de Investigación' : 'Linhas de Pesquisa' },
   { href: '/ventas/', label: locale === 'es' ? 'Tienda' : 'Loja', external: true },
-  { href: `/${locale}/facilities/`, label: 'Facilities' },
-  { href: `/${locale}/diptokill-bt/`, label: 'DiptoKill-BT' },
-  { href: `/${locale}/sobre-nosotros/`, label: locale === 'es' ? 'Sobre Nosotros' : 'Sobre Nós' },
-  { href: `/${locale}/aging/`, label: 'Aging' },
+  { href: `${base}/facilities/`, label: 'Facilities' },
+  { href: `${base}/diptokill-bt/`, label: 'DiptoKill-BT' },
+  { href: `${base}/sobre-nosotros/`, label: locale === 'es' ? 'Sobre Nosotros' : 'Sobre Nós' },
+  { href: `${base}/aging/`, label: 'Aging' },
 ];
 
-const otherLocale = locale === 'es' ? 'pt' : 'es';
-const otherLabel = locale === 'es' ? 'Portugués' : 'Espanhol';
 ---
 
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-100">
@@ -27,7 +27,7 @@ const otherLabel = locale === 'es' ? 'Portugués' : 'Espanhol';
     <div class="flex h-16 items-center justify-between gap-4">
       <!-- Logo -->
       <a
-        href={`/${locale}/`}
+        href={`${base}/`}
         class="flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded-md"
         aria-label={`${companyName} - Inicio`}
       >
@@ -60,18 +60,6 @@ const otherLabel = locale === 'es' ? 'Portugués' : 'Espanhol';
 
       <!-- Mobile Menu Button + Language Switcher -->
       <div class="flex items-center gap-2">
-        <!-- Language Switcher -->
-        <a
-          href={currentPath.replace(`/${locale}/`, `/${otherLocale}/`)}
-          class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 bg-gray-50 rounded-lg transition-colors"
-          hreflang={otherLocale}
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M21 12a9 9 0 01-9 9M9 21a9 9 0 01-9-9M12 3a9 9 0 00-9 9M21 3a9 9 0 00-9 9" />
-            <path d="M2 12h20" />
-          </svg>
-          {otherLabel}
-        </a>
 
         <!-- Cart Icon -->
         <CartIcon locale={locale} />
@@ -113,18 +101,6 @@ const otherLabel = locale === 'es' ? 'Portugués' : 'Espanhol';
             {link.label}
           </a>
         ))}
-        <hr class="my-3 border-gray-100" />
-        <a
-          href={currentPath.replace(`/${locale}/`, `/${otherLocale}/`)}
-          class="block px-4 py-3 text-base font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 rounded-lg"
-          hreflang={otherLocale}
-        >
-          <svg class="inline w-5 h-5 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M21 12a9 9 0 01-9 9M9 21a9 9 0 01-9-9M12 3a9 9 0 00-9 9M21 3a9 9 0 00-9 9" />
-            <path d="M2 12h20" />
-          </svg>
-          {otherLabel}
-        </a>
       </div>
     </div>
   </nav>

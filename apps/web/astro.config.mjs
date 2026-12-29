@@ -38,6 +38,6 @@ export default defineConfig({
   i18n: {
     defaultLocale: 'es',
     locales: ['es', 'pt'],
-    routing: 'prefix',
+    routing: { prefixDefaultLocale: false },
   },
 });

@@ -2,9 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import CartIcon from '@/components/CartIcon.tsx';
 
-const locale = (Astro.url.pathname.split('/')[1] || 'es') as 'es' | 'pt';
+const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
 
 const t = {
   es: {
@@ -189,7 +188,7 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
             </div>
 
             <div class="flex gap-3 pt-6 border-t border-gray-100">
-              <button id="btn-whatsapp" class="flex-1 btn btn-outline text-white border-white/30 hover:bg-white/10 py-3">
+              <button id="btn-whatsapp" class="flex-1 btn btn-outline py-3">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
                 {t.contactWhatsApp}
               </button>
@@ -211,25 +210,7 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
 
   <Footer locale={locale} />
 
-  <script is:inline>
-    // Verificar si hay un pedido reciente en sessionStorage
-    const orderCodeRaw = sessionStorage.getItem('diptokill-last-order');
-    if (orderCodeRaw) {
-      try {
-        const orderData = JSON.parse(orderCodeRaw);
-        // Auto-completar el formulario con el código
-        const codeInput = document.getElementById('order-code');
-        const tokenInput = document.getElementById('order-token');
-        if (codeInput && orderData.code) codeInput.value = orderData.code;
-        if (tokenInput && orderData.token) tokenInput.value = orderData.token;
-        // Auto-consultar
-        const form = document.getElementById('consultar-form');
-        if (form) form.dispatchEvent(new Event('submit'));
-      } catch (e) {
-        console.error('Error parsing order data', e);
-      }
-    }
-
+  <script define:vars={{ labels: statusLabels[locale], noTracking: t.trackingNotAvailable, waMessage: t.whatsappMessage, apiUrl: import.meta.env.PUBLIC_API_URL || '', apiKey: import.meta.env.PUBLIC_APP_API_KEY || '' }}>
     // Manejar envío del formulario
     const form = document.getElementById('consultar-form');
     const resultDiv = document.getElementById('order-result');
@@ -247,8 +228,8 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
         if (errorDiv) errorDiv.classList.add('hidden');
 
         try {
-          const API_BASE_URL = import.meta.env.PUBLIC_API_URL || 'https://institucional.laboratoriospincen.com.ar/api';
-          const APP_API_KEY = import.meta.env.PUBLIC_APP_API_KEY || '';
+          const API_BASE_URL = apiUrl;
+          const APP_API_KEY = apiKey;
 
           const response = await fetch(`${API_BASE_URL}/orders/${code}`, {
             method: 'GET',
@@ -272,11 +253,11 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
 
           // Mostrar resultados
           document.getElementById('result-code').textContent = order.code;
-          document.getElementById('result-status').textContent = '{t.statusLabels[order.status] || order.status}';
+          document.getElementById('result-status').textContent = labels[order.status] || order.status;
           document.getElementById('result-date').textContent = order.created_at ? new Date(order.created_at).toLocaleDateString('es-AR') : '-';
           document.getElementById('result-total').textContent = '$ ' + order.total.toLocaleString();
           document.getElementById('result-payment').textContent = order.payment_method || '-';
-          document.getElementById('result-tracking').textContent = order.tracking_code || '{t.trackingNotAvailable}';
+          document.getElementById('result-tracking').textContent = order.tracking_code || noTracking;
 
           // Renderizar items
           const itemsContainer = document.getElementById('result-items');
@@ -293,7 +274,7 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
           // Configurar WhatsApp
           const whatsappBtn = document.getElementById('btn-whatsapp');
           if (whatsappBtn) {
-            const msg = '{t.whatsappMessage}'.replace('{code}', order.code);
+            const msg = waMessage.replace('{code}', order.code);
             whatsappBtn.onclick = () => {
               window.open(`https://wa.me/5491171102222?text=${encodeURIComponent(msg)}`, '_blank');
             };
@@ -306,6 +287,24 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
           if (errorDiv) errorDiv.classList.remove('hidden');
         }
       });
+    }
+
+    // Verificar si hay un pedido reciente en sessionStorage
+    const orderCodeRaw = sessionStorage.getItem('diptokill-last-order');
+    if (orderCodeRaw) {
+      try {
+        const orderData = JSON.parse(orderCodeRaw);
+        // Auto-completar el formulario con el código
+        const codeInput = document.getElementById('order-code');
+        const tokenInput = document.getElementById('order-token');
+        if (codeInput && orderData.code) codeInput.value = orderData.code;
+        if (tokenInput && orderData.token) tokenInput.value = orderData.token;
+        // Auto-consultar
+        const autoForm = document.getElementById('consultar-form');
+        if (autoForm) autoForm.dispatchEvent(new Event('submit'));
+      } catch (e) {
+        console.error('Error parsing order data', e);
+      }
     }
 
     // Botón volver a la tienda
