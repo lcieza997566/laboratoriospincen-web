@@ -120,6 +120,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://laboratoriospincen.vercel.app",
+        "https://diptokill-tienda.vercel.app",
         "https://institucional.laboratoriospincen.com.ar",
         "https://www.laboratoriospincen.com.ar",
         "https://diptokill-bt.com.ar",
