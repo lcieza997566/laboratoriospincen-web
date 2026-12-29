@@ -1,0 +1,45 @@
+---
+interface Props {
+  locale: 'es' | 'pt';
+}
+
+const { locale } = Astro.props;
+const label = locale === 'es' ? 'Carrito' : 'Carrinho';
+---
+
+<button
+  id="cart-toggle"
+  type="button"
+  class="relative p-2 rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+  aria-label={label}
+>
+  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="9" cy="19" r="2" />
+    <circle cx="16" cy="19" r="2" />
+  </svg>
+  <span class="absolute -top-1 -right-1 bg-primary-600 text-white text-xs w-5 h-5 rounded-full items-center justify-center font-bold" style="display: none"></span>
+</button>
+
+<script>
+  const toggle = document.getElementById('cart-toggle');
+  const badge = toggle?.querySelector('span');
+
+  const update = () => {
+    const cart: { quantity: number }[] = JSON.parse(localStorage.getItem('diptokill-cart') || '[]');
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+    if (badge) {
+      badge.textContent = count > 9 ? '9+' : String(count);
+      badge.style.display = count > 0 ? 'flex' : 'none';
+    }
+  };
+
+  update();
+  window.addEventListener('cart-updated', update);
+  window.addEventListener('storage', update);
+
+  // La tienda abre su propio carrito lateral; en el resto de las páginas se va a la tienda.
+  toggle?.addEventListener('click', () => {
+    if (!document.getElementById('cart-sidebar')) window.location.href = '/ventas/';
+  });
+</script>

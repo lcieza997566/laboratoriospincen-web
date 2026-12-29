@@ -4,6 +4,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const base = locale === 'pt' ? '/pt' : '';
 
 const t = {
   es: {
