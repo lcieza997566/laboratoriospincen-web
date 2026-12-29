@@ -1,0 +1,3 @@
+# La API se despliega en Railway. Sin esto, Vercel publica /api como funciones.
+# apps/api se mantiene: la tienda lee apps/api/data/catalog.json al compilar.
+/api
