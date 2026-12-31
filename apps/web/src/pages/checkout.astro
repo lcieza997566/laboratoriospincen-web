@@ -119,8 +119,8 @@ const total = subtotal + shipping;
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
       <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
         <div class="text-center">
-          <h2 class="text-xl font-bold text-gray-900 mb-2">Verificación de edad</h2>
-          <p class="text-gray-600 mb-6">Debés ser mayor de 18 años para completar tu compra.</p>
+          <h2 class="text-xl font-bold text-white mb-2">Verificación de edad</h2>
+          <p class="text-navy-300 mb-6">Debés ser mayor de 18 años para completar tu compra.</p>
           <button
             id="age-confirm-checkout"
             class="w-full btn btn-primary py-3 text-sm"
@@ -141,13 +141,13 @@ const total = subtotal + shipping;
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
               Paso 1 de 2
             </span>
-            <h1 class="text-3xl font-display font-bold text-gray-900">{t.heroTitle}</h1>
-            <p class="text-lg text-gray-600">{t.heroSubtitle}</p>
+            <h1 class="text-3xl font-display font-bold text-white">{t.heroTitle}</h1>
+            <p class="text-lg text-navy-300">{t.heroSubtitle}</p>
           </div>
 
           <form id="checkout-form" class="space-y-6">
             <div class="card p-6">
-              <h2 class="text-lg font-bold text-gray-900 mb-4">{t.formTitle}</h2>
+              <h2 class="text-lg font-bold text-white mb-4">{t.formTitle}</h2>
               <div class="grid md:grid-cols-2 gap-6">
                 <div>
                   <label class="label">{t.firstName}</label>
@@ -168,13 +168,13 @@ const total = subtotal + shipping;
                 <div>
                   <label class="label">{t.age}</label>
                   <input type="number" name="age" id="age" class="input" min="18" max="120" required placeholder="30" />
-                  <p class="text-xs text-gray-500 mt-1">{t.ageHelp}</p>
+                  <p class="text-xs text-navy-400 mt-1">{t.ageHelp}</p>
                 </div>
               </div>
             </div>
 
             <div class="card p-6">
-              <h2 class="text-lg font-bold text-gray-900 mb-4">{t.addressTitle}</h2>
+              <h2 class="text-lg font-bold text-white mb-4">{t.addressTitle}</h2>
               <div class="grid md:grid-cols-2 gap-6">
                 <div>
                   <label class="label">{t.street}</label>
@@ -208,38 +208,38 @@ const total = subtotal + shipping;
           </form>
 
           <div class="card p-6">
-            <h2 class="text-lg font-bold text-gray-900 mb-4">{t.paymentTitle}</h2>
+            <h2 class="text-lg font-bold text-white mb-4">{t.paymentTitle}</h2>
             <div class="space-y-4">
-              <label class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 cursor-pointer hover:bg-gray-50">
+              <label class="flex items-start gap-3 p-4 rounded-lg border border-navy-800/50 cursor-pointer hover:bg-navy-800/30">
                 <input type="radio" name="payment_method" value="transferencia" class="mt-1" />
                 <div>
-                  <div class="text-sm font-bold text-gray-900">{t.transfer}</div>
-                  <div class="text-xs text-gray-500">{t.transferDesc}</div>
+                  <div class="text-sm font-bold text-white">{t.transfer}</div>
+                  <div class="text-xs text-navy-400">{t.transferDesc}</div>
                 </div>
               </label>
-              <label class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 cursor-pointer hover:bg-gray-50">
+              <label class="flex items-start gap-3 p-4 rounded-lg border border-navy-800/50 cursor-pointer hover:bg-navy-800/30">
                 <input type="radio" name="payment_method" value="mercadopago" class="mt-1" checked />
                 <div>
-                  <div class="text-sm font-bold text-gray-900">{t.mercadopago}</div>
-                  <div class="text-xs text-gray-500">{t.mercadopagoDesc}</div>
+                  <div class="text-sm font-bold text-white">{t.mercadopago}</div>
+                  <div class="text-xs text-navy-400">{t.mercadopagoDesc}</div>
                 </div>
               </label>
             </div>
-            <div class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 bg-primary-50">
+            <div class="flex items-start gap-3 p-4 rounded-lg border border-navy-800/50 bg-primary-50">
               <input type="checkbox" name="privacy_accepted" id="privacy_accepted" class="mt-1" />
               <div>
-                <label for="privacy_accepted" class="text-sm font-medium text-gray-900">{t.privacyLabel}</label>
-                <div class="text-xs text-gray-500">
+                <label for="privacy_accepted" class="text-sm font-medium text-white">{t.privacyLabel}</label>
+                <div class="text-xs text-navy-400">
                   <a href="/privacidad" class="text-primary-600 hover:underline">{t.privacyLink}</a>
                   {' y '}
                   <a href="/eliminar-datos" class="text-primary-600 hover:underline">{t.privacyLink2}</a>
                 </div>
               </div>
             </div>
-            <div class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 bg-primary-50">
+            <div class="flex items-start gap-3 p-4 rounded-lg border border-navy-800/50 bg-primary-50">
               <input type="checkbox" name="age_verified" id="age_verified" class="mt-1" />
               <div>
-                <label for="age_verified" class="text-sm font-medium text-gray-900">{t.ageVerify}</label>
+                <label for="age_verified" class="text-sm font-medium text-white">{t.ageVerify}</label>
               </div>
             </div>
           </div>
@@ -248,18 +248,18 @@ const total = subtotal + shipping;
         <!-- Resumen del pedido -->
         <div class="lg:col-span-1 space-y-6">
           <div class="card p-6 sticky top-24">
-            <h2 class="text-lg font-bold text-gray-900 mb-4">{t.orderTitle}</h2>
+            <h2 class="text-lg font-bold text-white mb-4">{t.orderTitle}</h2>
             <div id="checkout-items" class="space-y-4 mb-6">
               <!-- Items injected by JS -->
             </div>
             <div class="space-y-3 mb-6">
               <div class="flex justify-between text-sm">
-                <span class="text-gray-600">{t.subtotal}</span>
-                <span class="font-medium text-gray-900">$ {subtotal.toLocaleString()}</span>
+                <span class="text-navy-300">{t.subtotal}</span>
+                <span class="font-medium text-white">$ {subtotal.toLocaleString()}</span>
               </div>
               <div class="flex justify-between text-sm">
-                <span class="text-gray-600">{t.shipping}</span>
-                <span class="font-medium text-gray-900" id="checkout-shipping">
+                <span class="text-navy-300">{t.shipping}</span>
+                <span class="font-medium text-white" id="checkout-shipping">
                   $ {shipping.toLocaleString()}
                 </span>
               </div>
@@ -276,15 +276,15 @@ const total = subtotal + shipping;
               {cart.length === 0 ? 'Tu carrito está vacío' : t.submitBtn}
             </button>
             {cart.length > 0 && (
-              <p class="text-xs text-gray-500 text-center mt-3">
+              <p class="text-xs text-navy-400 text-center mt-3">
                 Serás redirigido a Mercado Pago o verás los datos para transferencia.
               </p>
             )}
           </div>
 
-          <div class="card p-6 bg-gray-50">
-            <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Información</h3>
-            <ul class="space-y-3 text-sm text-gray-600">
+          <div class="card p-6 bg-surface-50">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Información</h3>
+            <ul class="space-y-3 text-sm text-navy-300">
               <li class="flex items-start gap-2">
                 <svg class="w-4 h-4 text-green-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
                 <span>Envío 24-48hs a CABA y GBA</span>
@@ -310,8 +310,8 @@ const total = subtotal + shipping;
       <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
         <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
       </div>
-      <h2 class="text-2xl font-bold text-gray-900 mb-2" id="success-title">{t.success}</h2>
-      <p class="text-gray-600 mb-6" id="success-message">{t.successMsg}</p>
+      <h2 class="text-2xl font-bold text-white mb-2" id="success-title">{t.success}</h2>
+      <p class="text-navy-300 mb-6" id="success-message">{t.successMsg}</p>
       <div class="flex gap-3">
         <button id="success-continue" class="flex-1 btn btn-primary py-3">
           {t.backToStore}
@@ -330,8 +330,8 @@ const total = subtotal + shipping;
       <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
         <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </div>
-      <h2 class="text-2xl font-bold text-gray-900 mb-2">{t.error}</h2>
-      <p class="text-gray-600 mb-6" id="error-message">{t.errorMsg}</p>
+      <h2 class="text-2xl font-bold text-white mb-2">{t.error}</h2>
+      <p class="text-navy-300 mb-6" id="error-message">{t.errorMsg}</p>
       <button id="error-close" class="w-full btn btn-primary py-3">
         Entendido
       </button>
@@ -360,13 +360,13 @@ const total = subtotal + shipping;
 
     if (itemsContainer && cart.length > 0) {
       itemsContainer.innerHTML = cart.map(item => `
-        <div class="flex items-center gap-3 mb-3 pb-3 border-b border-gray-100 last:border-0">
+        <div class="flex items-center gap-3 mb-3 pb-3 border-b border-navy-800/50 last:border-0">
           <img src="${item.image || '/images/og-default.jpg'}" alt="${item.name}" class="w-10 h-10 object-cover rounded-lg">
           <div class="flex-1 min-w-0">
-            <h4 class="text-sm font-bold text-gray-900 line-clamp-1">${item.name}</h4>
-            <p class="text-xs text-gray-600">$ ${item.price.toLocaleString()} x ${item.quantity}</p>
+            <h4 class="text-sm font-bold text-white line-clamp-1">${item.name}</h4>
+            <p class="text-xs text-navy-300">$ ${item.price.toLocaleString()} x ${item.quantity}</p>
           </div>
-          <span class="font-medium text-gray-900">$ ${(item.price * item.quantity).toLocaleString()}</span>
+          <span class="font-medium text-white">$ ${(item.price * item.quantity).toLocaleString()}</span>
         </div>
       `).join('');
     }

@@ -77,10 +77,10 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
           <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
             Empresa
           </span>
-          <h1 class="text-4xl md:text-5xl font-display font-bold text-gray-900 text-balance leading-[1.1]">
+          <h1 class="text-4xl md:text-5xl font-display font-bold text-white text-balance leading-[1.1]">
             {t.heroTitle}
           </h1>
-          <p class="text-lg md:text-xl text-gray-600 max-w-lg leading-relaxed">
+          <p class="text-lg md:text-xl text-navy-300 max-w-lg leading-relaxed">
             {locale === 'es' ? t.heroSubtitle : tPt.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-6">
@@ -94,7 +94,7 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
         </div>
 
         <div class="relative animate-scale-in" style="animation-delay: 100ms;">
-          <div class="aspect-video rounded-2xl overflow-hidden shadow-2xl border border-gray-200 group">
+          <div class="aspect-video rounded-2xl overflow-hidden shadow-premium border border-navy-800/50 group">
             <img
               src={heroImage}
               alt="Laboratorios Pincen"
@@ -148,8 +148,8 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
               )}
             </div>
-            <h3 class="text-lg font-bold text-gray-900 mb-2">{item.title}</h3>
-            <p class="text-sm text-gray-600 leading-relaxed">{item.desc}</p>
+            <h3 class="text-lg font-bold text-white mb-2">{item.title}</h3>
+            <p class="text-sm text-navy-300 leading-relaxed">{item.desc}</p>
           </article>
         ))}
       </div>

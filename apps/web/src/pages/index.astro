@@ -117,10 +117,10 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
             <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
             Biotech Argentina
           </span>
-          <h1 class="text-5xl md:text-7xl font-display font-bold text-gray-900 text-balance leading-[1.1]">
+          <h1 class="text-5xl md:text-7xl font-display font-bold text-white text-balance leading-[1.1]">
             {t.heroTitle}
           </h1>
-          <p class="text-lg md:text-xl text-gray-600 max-w-xl leading-relaxed">
+          <p class="text-lg md:text-xl text-navy-300 max-w-xl leading-relaxed">
             {t.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-2">
@@ -164,12 +164,12 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
   <CallToAction locale={locale} variant="primary" />
 
   <!-- Features -->
-  <section class="section bg-gray-50">
+  <section class="section bg-surface-50">
     <div class="container-custom">
       <div class="text-center max-w-3xl mx-auto mb-16 animate-fade-in">
         <span class="text-primary-600 font-semibold tracking-wide uppercase text-sm">{t.featuresTitle}</span>
-        <h2 class="text-3xl md:text-4xl font-display font-bold text-gray-900 mt-2">{locale === 'es' ? 'Ciencia aplicada' : 'Ciência aplicada'}</h2>
-        <p class="text-gray-600 mt-4 max-w-lg mx-auto">
+        <h2 class="text-3xl md:text-4xl font-display font-bold text-white mt-2">{locale === 'es' ? 'Ciencia aplicada' : 'Ciência aplicada'}</h2>
+        <p class="text-navy-300 mt-4 max-w-lg mx-auto">
           {locale === 'es'
             ? 'Desarrollamos biotecnología de base con impacto real: desde el laboratorio hasta el territorio, con productos registrados y ciencia publicada.'
             : 'Desenvolvemos biotecnologia de base com impacto real: do laboratório ao território, com produtos registrados e ciência publicada.'}
@@ -192,8 +192,8 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19.428 15.428a2 2 0 00-1.023-.553l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5z"/></svg>
               )}
             </div>
-            <h3 class="text-lg font-bold text-gray-900 mb-2">{feature.title}</h3>
-            <p class="text-sm text-gray-600 leading-relaxed">{feature.desc}</p>
+            <h3 class="text-lg font-bold text-white mb-2">{feature.title}</h3>
+            <p class="text-sm text-navy-300 leading-relaxed">{feature.desc}</p>
           </article>
         ))}
       </div>

@@ -125,13 +125,13 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
           <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
             Consulta
           </span>
-          <h1 class="text-3xl font-display font-bold text-gray-900">{t.heroTitle}</h1>
-          <p class="text-lg text-gray-600">{t.heroSubtitle}</p>
+          <h1 class="text-3xl font-display font-bold text-white">{t.heroTitle}</h1>
+          <p class="text-lg text-navy-300">{t.heroSubtitle}</p>
         </div>
 
         <!-- Formulario de consulta -->
         <div class="card p-6">
-          <h2 class="text-lg font-bold text-gray-900 mb-4">{t.formTitle}</h2>
+          <h2 class="text-lg font-bold text-white mb-4">{t.formTitle}</h2>
           <form id="consultar-form" class="space-y-4">
             <div>
               <label class="label">{t.codeLabel}</label>
@@ -150,45 +150,45 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
         <!-- Resultado (oculto por defecto) -->
         <div id="order-result" class="hidden">
           <div class="card p-6">
-            <h2 class="text-lg font-bold text-gray-900 mb-4">{t.orderDetails}</h2>
+            <h2 class="text-lg font-bold text-white mb-4">{t.orderDetails}</h2>
             
             <div class="grid md:grid-cols-2 gap-6 mb-6">
               <div>
-                <p class="text-xs text-gray-500 uppercase">{t.orderCode}</p>
-                <p class="text-lg font-mono font-bold text-gray-900" id="result-code">-</p>
+                <p class="text-xs text-navy-400 uppercase">{t.orderCode}</p>
+                <p class="text-lg font-mono font-bold text-white" id="result-code">-</p>
               </div>
               <div>
-                <p class="text-xs text-gray-500 uppercase">{t.orderStatus}</p>
+                <p class="text-xs text-navy-400 uppercase">{t.orderStatus}</p>
                 <span id="result-status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">
                   -
                 </span>
               </div>
               <div>
-                <p class="text-xs text-gray-500 uppercase">{t.orderDate}</p>
-                <p class="text-lg font-mono font-bold text-gray-900" id="result-date">-</p>
+                <p class="text-xs text-navy-400 uppercase">{t.orderDate}</p>
+                <p class="text-lg font-mono font-bold text-white" id="result-date">-</p>
               </div>
               <div>
-                <p class="text-xs text-gray-500 uppercase">{t.orderTotal}</p>
-                <p class="text-lg font-mono font-bold text-gray-900" id="result-total">-</p>
+                <p class="text-xs text-navy-400 uppercase">{t.orderTotal}</p>
+                <p class="text-lg font-mono font-bold text-white" id="result-total">-</p>
               </div>
               <div>
-                <p class="text-xs text-gray-500 uppercase">{t.orderPayment}</p>
-                <p class="text-lg font-medium text-gray-900" id="result-payment">-</p>
+                <p class="text-xs text-navy-400 uppercase">{t.orderPayment}</p>
+                <p class="text-lg font-medium text-white" id="result-payment">-</p>
               </div>
               <div>
-                <p class="text-xs text-gray-500 uppercase">{t.trackingCode}</p>
-                <p class="text-lg font-medium text-gray-900" id="result-tracking">{t.trackingNotAvailable}</p>
+                <p class="text-xs text-navy-400 uppercase">{t.trackingCode}</p>
+                <p class="text-lg font-medium text-white" id="result-tracking">{t.trackingNotAvailable}</p>
               </div>
             </div>
 
             <div class="mb-6">
-              <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">{t.orderItems}</h3>
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">{t.orderItems}</h3>
               <div id="result-items" class="space-y-3">
                 <!-- Items injected by JS -->
               </div>
             </div>
 
-            <div class="flex gap-3 pt-6 border-t border-gray-100">
+            <div class="flex gap-3 pt-6 border-t border-navy-800/50">
               <button id="btn-whatsapp" class="flex-1 btn btn-outline text-white border-white/30 hover:bg-white/10 py-3">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
                 {t.contactWhatsApp}
@@ -282,10 +282,10 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
           const itemsContainer = document.getElementById('result-items');
           if (itemsContainer && order.items) {
             itemsContainer.innerHTML = order.items.map(item => `
-              <div class="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
-                <span class="text-gray-600">${item.quantity}x</span>
+              <div class="flex items-center gap-3 py-2 border-b border-navy-800/50 last:border-0">
+                <span class="text-navy-300">${item.quantity}x</span>
                 <span class="flex-1">${item.name}</span>
-                <span class="font-medium text-gray-900">$ ${(item.unit_price * item.quantity).toLocaleString()}</span>
+                <span class="font-medium text-white">$ ${(item.unit_price * item.quantity).toLocaleString()}</span>
               </div>
             `).join('');
           }
