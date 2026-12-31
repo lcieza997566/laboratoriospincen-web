@@ -10,7 +10,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   integrations: [
-    tailwind({ applyBaseStyles: true }),
+    tailwind({ applyBaseStyles: false }),
     mdx(),
     sitemap({
       filter: (page) => !page.includes('/admin/') && !page.includes('/api/'),
@@ -38,6 +38,6 @@ export default defineConfig({
   i18n: {
     defaultLocale: 'es',
     locales: ['es', 'pt'],
-    routing: 'prefix',
+    routing: { prefixDefaultLocale: false },
   },
 });

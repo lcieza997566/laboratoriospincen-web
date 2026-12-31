@@ -2,9 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import CartIcon from '@/components/CartIcon.tsx';
 
-const locale = (Astro.url.pathname.split('/')[1] || 'es') as 'es' | 'pt';
+const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
 
 const t = {
   es: {
@@ -125,13 +124,13 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
           <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
             Consulta
           </span>
-          <h1 class="text-3xl font-display font-bold text-white">{t.heroTitle}</h1>
-          <p class="text-lg text-navy-300">{t.heroSubtitle}</p>
+          <h1 class="text-3xl font-display font-bold text-gray-900">{t.heroTitle}</h1>
+          <p class="text-lg text-gray-600">{t.heroSubtitle}</p>
         </div>
 
         <!-- Formulario de consulta -->
         <div class="card p-6">
-          <h2 class="text-lg font-bold text-white mb-4">{t.formTitle}</h2>
+          <h2 class="text-lg font-bold text-gray-900 mb-4">{t.formTitle}</h2>
           <form id="consultar-form" class="space-y-4">
             <div>
               <label class="label">{t.codeLabel}</label>
@@ -150,46 +149,46 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
         <!-- Resultado (oculto por defecto) -->
         <div id="order-result" class="hidden">
           <div class="card p-6">
-            <h2 class="text-lg font-bold text-white mb-4">{t.orderDetails}</h2>
+            <h2 class="text-lg font-bold text-gray-900 mb-4">{t.orderDetails}</h2>
             
             <div class="grid md:grid-cols-2 gap-6 mb-6">
               <div>
-                <p class="text-xs text-navy-400 uppercase">{t.orderCode}</p>
-                <p class="text-lg font-mono font-bold text-white" id="result-code">-</p>
+                <p class="text-xs text-gray-500 uppercase">{t.orderCode}</p>
+                <p class="text-lg font-mono font-bold text-gray-900" id="result-code">-</p>
               </div>
               <div>
-                <p class="text-xs text-navy-400 uppercase">{t.orderStatus}</p>
+                <p class="text-xs text-gray-500 uppercase">{t.orderStatus}</p>
                 <span id="result-status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">
                   -
                 </span>
               </div>
               <div>
-                <p class="text-xs text-navy-400 uppercase">{t.orderDate}</p>
-                <p class="text-lg font-mono font-bold text-white" id="result-date">-</p>
+                <p class="text-xs text-gray-500 uppercase">{t.orderDate}</p>
+                <p class="text-lg font-mono font-bold text-gray-900" id="result-date">-</p>
               </div>
               <div>
-                <p class="text-xs text-navy-400 uppercase">{t.orderTotal}</p>
-                <p class="text-lg font-mono font-bold text-white" id="result-total">-</p>
+                <p class="text-xs text-gray-500 uppercase">{t.orderTotal}</p>
+                <p class="text-lg font-mono font-bold text-gray-900" id="result-total">-</p>
               </div>
               <div>
-                <p class="text-xs text-navy-400 uppercase">{t.orderPayment}</p>
-                <p class="text-lg font-medium text-white" id="result-payment">-</p>
+                <p class="text-xs text-gray-500 uppercase">{t.orderPayment}</p>
+                <p class="text-lg font-medium text-gray-900" id="result-payment">-</p>
               </div>
               <div>
-                <p class="text-xs text-navy-400 uppercase">{t.trackingCode}</p>
-                <p class="text-lg font-medium text-white" id="result-tracking">{t.trackingNotAvailable}</p>
+                <p class="text-xs text-gray-500 uppercase">{t.trackingCode}</p>
+                <p class="text-lg font-medium text-gray-900" id="result-tracking">{t.trackingNotAvailable}</p>
               </div>
             </div>
 
             <div class="mb-6">
-              <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">{t.orderItems}</h3>
+              <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">{t.orderItems}</h3>
               <div id="result-items" class="space-y-3">
                 <!-- Items injected by JS -->
               </div>
             </div>
 
-            <div class="flex gap-3 pt-6 border-t border-navy-800/50">
-              <button id="btn-whatsapp" class="flex-1 btn btn-outline text-white border-white/30 hover:bg-white/10 py-3">
+            <div class="flex gap-3 pt-6 border-t border-gray-100">
+              <button id="btn-whatsapp" class="flex-1 btn btn-outline py-3">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
                 {t.contactWhatsApp}
               </button>
@@ -211,25 +210,7 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
 
   <Footer locale={locale} />
 
-  <script is:inline>
-    // Verificar si hay un pedido reciente en sessionStorage
-    const orderCodeRaw = sessionStorage.getItem('diptokill-last-order');
-    if (orderCodeRaw) {
-      try {
-        const orderData = JSON.parse(orderCodeRaw);
-        // Auto-completar el formulario con el código
-        const codeInput = document.getElementById('order-code');
-        const tokenInput = document.getElementById('order-token');
-        if (codeInput && orderData.code) codeInput.value = orderData.code;
-        if (tokenInput && orderData.token) tokenInput.value = orderData.token;
-        // Auto-consultar
-        const form = document.getElementById('consultar-form');
-        if (form) form.dispatchEvent(new Event('submit'));
-      } catch (e) {
-        console.error('Error parsing order data', e);
-      }
-    }
-
+  <script define:vars={{ labels: statusLabels[locale], noTracking: t.trackingNotAvailable, waMessage: t.whatsappMessage, apiUrl: import.meta.env.PUBLIC_API_URL || '', apiKey: import.meta.env.PUBLIC_APP_API_KEY || '' }}>
     // Manejar envío del formulario
     const form = document.getElementById('consultar-form');
     const resultDiv = document.getElementById('order-result');
@@ -247,8 +228,8 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
         if (errorDiv) errorDiv.classList.add('hidden');
 
         try {
-          const API_BASE_URL = import.meta.env.PUBLIC_API_URL || 'https://institucional.laboratoriospincen.com.ar/api';
-          const APP_API_KEY = import.meta.env.PUBLIC_APP_API_KEY || '';
+          const API_BASE_URL = apiUrl;
+          const APP_API_KEY = apiKey;
 
           const response = await fetch(`${API_BASE_URL}/orders/${code}`, {
             method: 'GET',
@@ -272,20 +253,20 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
 
           // Mostrar resultados
           document.getElementById('result-code').textContent = order.code;
-          document.getElementById('result-status').textContent = '{t.statusLabels[order.status] || order.status}';
+          document.getElementById('result-status').textContent = labels[order.status] || order.status;
           document.getElementById('result-date').textContent = order.created_at ? new Date(order.created_at).toLocaleDateString('es-AR') : '-';
           document.getElementById('result-total').textContent = '$ ' + order.total.toLocaleString();
           document.getElementById('result-payment').textContent = order.payment_method || '-';
-          document.getElementById('result-tracking').textContent = order.tracking_code || '{t.trackingNotAvailable}';
+          document.getElementById('result-tracking').textContent = order.tracking_code || noTracking;
 
           // Renderizar items
           const itemsContainer = document.getElementById('result-items');
           if (itemsContainer && order.items) {
             itemsContainer.innerHTML = order.items.map(item => `
-              <div class="flex items-center gap-3 py-2 border-b border-navy-800/50 last:border-0">
-                <span class="text-navy-300">${item.quantity}x</span>
+              <div class="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
+                <span class="text-gray-600">${item.quantity}x</span>
                 <span class="flex-1">${item.name}</span>
-                <span class="font-medium text-white">$ ${(item.unit_price * item.quantity).toLocaleString()}</span>
+                <span class="font-medium text-gray-900">$ ${(item.unit_price * item.quantity).toLocaleString()}</span>
               </div>
             `).join('');
           }
@@ -293,7 +274,7 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
           // Configurar WhatsApp
           const whatsappBtn = document.getElementById('btn-whatsapp');
           if (whatsappBtn) {
-            const msg = '{t.whatsappMessage}'.replace('{code}', order.code);
+            const msg = waMessage.replace('{code}', order.code);
             whatsappBtn.onclick = () => {
               window.open(`https://wa.me/5491171102222?text=${encodeURIComponent(msg)}`, '_blank');
             };
@@ -306,6 +287,24 @@ const orderCode = typeof localStorage !== 'undefined' ? sessionStorage.getItem('
           if (errorDiv) errorDiv.classList.remove('hidden');
         }
       });
+    }
+
+    // Verificar si hay un pedido reciente en sessionStorage
+    const orderCodeRaw = sessionStorage.getItem('diptokill-last-order');
+    if (orderCodeRaw) {
+      try {
+        const orderData = JSON.parse(orderCodeRaw);
+        // Auto-completar el formulario con el código
+        const codeInput = document.getElementById('order-code');
+        const tokenInput = document.getElementById('order-token');
+        if (codeInput && orderData.code) codeInput.value = orderData.code;
+        if (tokenInput && orderData.token) tokenInput.value = orderData.token;
+        // Auto-consultar
+        const autoForm = document.getElementById('consultar-form');
+        if (autoForm) autoForm.dispatchEvent(new Event('submit'));
+      } catch (e) {
+        console.error('Error parsing order data', e);
+      }
     }
 
     // Botón volver a la tienda

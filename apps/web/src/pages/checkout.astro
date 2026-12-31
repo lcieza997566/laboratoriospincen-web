@@ -2,9 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import CartIcon from '@/components/CartIcon.tsx';
 
-const locale = (Astro.url.pathname.split('/')[1] || 'es') as 'es' | 'pt';
+const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
 
 const t = {
   es: {
@@ -32,7 +31,7 @@ const t = {
     total: 'Total',
     paymentTitle: 'Método de pago',
     transfer: 'Transferencia bancaria',
-    transferDesc: '10% de descuento. Se te enviará el alias y CBU por email.',
+    transferDesc: '10% de descuento. Vas a ver el alias al confirmar el pedido.',
     mercadopago: 'Mercado Pago',
     mercadopagoDesc: 'Tarjetas de crédito, débito y efectivo (PagoFácil, Rapipago).',
     privacyLabel: 'Acepto los términos y condiciones y la política de privacidad.',
@@ -42,7 +41,7 @@ const t = {
     submitBtn: 'Finalizar compra',
     submitting: 'Procesando...',
     success: '¡Pedido realizado!',
-    successMsg: 'Tu pedido ha sido creado correctamente. Te enviaremos un email con los datos para el pago.',
+    successMsg: 'Tu pedido ha sido creado correctamente. Guardá el código para consultar su estado.',
     error: 'Error al crear el pedido',
     errorMsg: 'Hubo un problema procesando tu pedido. Intentá de nuevo o contactanos por WhatsApp.',
     backToStore: 'Volver a la tienda',
@@ -73,7 +72,7 @@ const t = {
     total: 'Total',
     paymentTitle: 'Método de pagamento',
     transfer: 'Transferência bancária',
-    transferDesc: '10% de desconto. Enviaremos o alias e CBU por email.',
+    transferDesc: '10% de desconto. Você verá o alias ao confirmar o pedido.',
     mercadopago: 'Mercado Pago',
     mercadopagoDesc: 'Cartões de crédito, débito e boleto.',
     privacyLabel: 'Aceito os termos e condições e a política de privacidade.',
@@ -83,7 +82,7 @@ const t = {
     submitBtn: 'Finalizar compra',
     submitting: 'Processando...',
     success: 'Pedido realizado!',
-    successMsg: 'Seu pedido foi criado com sucesso. Enviaremos um email com os dados para o pagamento.',
+    successMsg: 'Seu pedido foi criado com sucesso. Guarde o código para consultar o status.',
     error: 'Erro ao criar o pedido',
     errorMsg: 'Houve um problema processando seu pedido. Tente novamente ou entre em contato pelo WhatsApp.',
     backToStore: 'Voltar à loja',
@@ -98,13 +97,14 @@ const structuredData = {
   'url': 'https://diptokill-bt.com.ar/checkout/',
 };
 
-const ageVerified = typeof localStorage !== 'undefined' ? localStorage.getItem('diptokill-age-verified') === 'true' : false;
+const provinces = [
+  'Buenos Aires', 'Capital Federal', 'Catamarca', 'Córdoba', 'Corrientes', 'Chaco', 'Chubut', 'Entre Ríos',
+  'Formosa', 'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta',
+  'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tucumán', 'Tierra del Fuego',
+];
 
-const cartRaw = typeof localStorage !== 'undefined' ? localStorage.getItem('diptokill-cart') : '[]';
-const cart = cartRaw ? JSON.parse(cartRaw) : [];
-const subtotal = cart.reduce((sum: any, item: any) => sum + item.price * item.quantity, 0);
-const shipping = subtotal >= 15000 ? 0 : 2500;
-const total = subtotal + shipping;
+// Las páginas legales las publica la API
+const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '');
 ---
 
 <BaseLayout
@@ -115,12 +115,11 @@ const total = subtotal + shipping;
 >
   <Header locale={locale} currentPath={Astro.url.pathname} />
 
-  {!ageVerified && (
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
+  <div id="age-modal-checkout" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80">
       <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
         <div class="text-center">
-          <h2 class="text-xl font-bold text-white mb-2">Verificación de edad</h2>
-          <p class="text-navy-300 mb-6">Debés ser mayor de 18 años para completar tu compra.</p>
+          <h2 class="text-xl font-bold text-gray-900 mb-2">Verificación de edad</h2>
+          <p class="text-gray-600 mb-6">Debés ser mayor de 18 años para completar tu compra.</p>
           <button
             id="age-confirm-checkout"
             class="w-full btn btn-primary py-3 text-sm"
@@ -130,7 +129,6 @@ const total = subtotal + shipping;
         </div>
       </div>
     </div>
-  )}
 
   <section class="section py-20">
     <div class="container-custom">
@@ -141,13 +139,13 @@ const total = subtotal + shipping;
             <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
               Paso 1 de 2
             </span>
-            <h1 class="text-3xl font-display font-bold text-white">{t.heroTitle}</h1>
-            <p class="text-lg text-navy-300">{t.heroSubtitle}</p>
+            <h1 class="text-3xl font-display font-bold text-gray-900">{t.heroTitle}</h1>
+            <p class="text-lg text-gray-600">{t.heroSubtitle}</p>
           </div>
 
           <form id="checkout-form" class="space-y-6">
             <div class="card p-6">
-              <h2 class="text-lg font-bold text-white mb-4">{t.formTitle}</h2>
+              <h2 class="text-lg font-bold text-gray-900 mb-4">{t.formTitle}</h2>
               <div class="grid md:grid-cols-2 gap-6">
                 <div>
                   <label class="label">{t.firstName}</label>
@@ -168,13 +166,13 @@ const total = subtotal + shipping;
                 <div>
                   <label class="label">{t.age}</label>
                   <input type="number" name="age" id="age" class="input" min="18" max="120" required placeholder="30" />
-                  <p class="text-xs text-navy-400 mt-1">{t.ageHelp}</p>
+                  <p class="text-xs text-gray-500 mt-1">{t.ageHelp}</p>
                 </div>
               </div>
             </div>
 
             <div class="card p-6">
-              <h2 class="text-lg font-bold text-white mb-4">{t.addressTitle}</h2>
+              <h2 class="text-lg font-bold text-gray-900 mb-4">{t.addressTitle}</h2>
               <div class="grid md:grid-cols-2 gap-6">
                 <div>
                   <label class="label">{t.street}</label>
@@ -187,12 +185,7 @@ const total = subtotal + shipping;
                 <div>
                   <label class="label">{t.province}</label>
                   <select name="province" id="province" class="input" required>
-                    <option value="Buenos Aires">Buenos Aires</option>
-                    <option value="Capital Federal">Capital Federal</option>
-                    <option value="Córdoba">Córdoba</option>
-                    <option value="Santa Fe">Santa Fe</option>
-                    <option value="Mendoza">Mendoza</option>
-                    <option value="Otra">Otra provincia</option>
+                    {provinces.map((p) => <option value={p}>{p}</option>)}
                   </select>
                 </div>
                 <div>
@@ -208,38 +201,38 @@ const total = subtotal + shipping;
           </form>
 
           <div class="card p-6">
-            <h2 class="text-lg font-bold text-white mb-4">{t.paymentTitle}</h2>
+            <h2 class="text-lg font-bold text-gray-900 mb-4">{t.paymentTitle}</h2>
             <div class="space-y-4">
-              <label class="flex items-start gap-3 p-4 rounded-lg border border-navy-800/50 cursor-pointer hover:bg-navy-800/30">
-                <input type="radio" name="payment_method" value="transferencia" class="mt-1" />
+              <label class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 cursor-pointer hover:bg-gray-50">
+                <input type="radio" name="payment_method" value="transferencia" form="checkout-form" class="mt-1" />
                 <div>
-                  <div class="text-sm font-bold text-white">{t.transfer}</div>
-                  <div class="text-xs text-navy-400">{t.transferDesc}</div>
+                  <div class="text-sm font-bold text-gray-900">{t.transfer}</div>
+                  <div class="text-xs text-gray-500">{t.transferDesc}</div>
                 </div>
               </label>
-              <label class="flex items-start gap-3 p-4 rounded-lg border border-navy-800/50 cursor-pointer hover:bg-navy-800/30">
-                <input type="radio" name="payment_method" value="mercadopago" class="mt-1" checked />
+              <label class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 cursor-pointer hover:bg-gray-50">
+                <input type="radio" name="payment_method" value="mercadopago" form="checkout-form" class="mt-1" checked />
                 <div>
-                  <div class="text-sm font-bold text-white">{t.mercadopago}</div>
-                  <div class="text-xs text-navy-400">{t.mercadopagoDesc}</div>
+                  <div class="text-sm font-bold text-gray-900">{t.mercadopago}</div>
+                  <div class="text-xs text-gray-500">{t.mercadopagoDesc}</div>
                 </div>
               </label>
             </div>
-            <div class="flex items-start gap-3 p-4 rounded-lg border border-navy-800/50 bg-primary-50">
-              <input type="checkbox" name="privacy_accepted" id="privacy_accepted" class="mt-1" />
+            <div class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 bg-primary-50">
+              <input type="checkbox" name="privacy_accepted" id="privacy_accepted" form="checkout-form" required class="mt-1" />
               <div>
-                <label for="privacy_accepted" class="text-sm font-medium text-white">{t.privacyLabel}</label>
-                <div class="text-xs text-navy-400">
-                  <a href="/privacidad" class="text-primary-600 hover:underline">{t.privacyLink}</a>
+                <label for="privacy_accepted" class="text-sm font-medium text-gray-900">{t.privacyLabel}</label>
+                <div class="text-xs text-gray-500">
+                  <a href={`${apiOrigin}/privacidad`} class="text-primary-600 hover:underline">{t.privacyLink}</a>
                   {' y '}
-                  <a href="/eliminar-datos" class="text-primary-600 hover:underline">{t.privacyLink2}</a>
+                  <a href={`${apiOrigin}/eliminar-datos`} class="text-primary-600 hover:underline">{t.privacyLink2}</a>
                 </div>
               </div>
             </div>
-            <div class="flex items-start gap-3 p-4 rounded-lg border border-navy-800/50 bg-primary-50">
-              <input type="checkbox" name="age_verified" id="age_verified" class="mt-1" />
+            <div class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 bg-primary-50">
+              <input type="checkbox" name="age_verified" id="age_verified" form="checkout-form" required class="mt-1" />
               <div>
-                <label for="age_verified" class="text-sm font-medium text-white">{t.ageVerify}</label>
+                <label for="age_verified" class="text-sm font-medium text-gray-900">{t.ageVerify}</label>
               </div>
             </div>
           </div>
@@ -248,43 +241,45 @@ const total = subtotal + shipping;
         <!-- Resumen del pedido -->
         <div class="lg:col-span-1 space-y-6">
           <div class="card p-6 sticky top-24">
-            <h2 class="text-lg font-bold text-white mb-4">{t.orderTitle}</h2>
+            <h2 class="text-lg font-bold text-gray-900 mb-4">{t.orderTitle}</h2>
             <div id="checkout-items" class="space-y-4 mb-6">
               <!-- Items injected by JS -->
             </div>
             <div class="space-y-3 mb-6">
               <div class="flex justify-between text-sm">
-                <span class="text-navy-300">{t.subtotal}</span>
-                <span class="font-medium text-white">$ {subtotal.toLocaleString()}</span>
+                <span class="text-gray-600">{t.subtotal}</span>
+                <span class="font-medium text-gray-900" id="checkout-subtotal">-</span>
               </div>
               <div class="flex justify-between text-sm">
-                <span class="text-navy-300">{t.shipping}</span>
-                <span class="font-medium text-white" id="checkout-shipping">
-                  $ {shipping.toLocaleString()}
-                </span>
+                <span class="text-gray-600">{t.shipping}</span>
+                <span class="font-medium text-gray-900" id="checkout-shipping">-</span>
+              </div>
+              <div id="discount-row" class="hidden justify-between text-sm text-green-700">
+                <span>Descuento por transferencia</span>
+                <span id="checkout-discount"></span>
               </div>
               <div class="flex justify-between text-lg font-bold text-primary-600 border-t pt-3">
                 <span>{t.total}</span>
-                <span id="checkout-total">$ {total.toLocaleString()}</span>
+                <span id="checkout-total">-</span>
               </div>
             </div>
             <button
               id="submit-order"
+              type="submit"
+              form="checkout-form"
               class="w-full btn btn-primary py-4 text-lg font-bold disabled:opacity-50 disabled:cursor-not-allowed"
               disabled
             >
-              {cart.length === 0 ? 'Tu carrito está vacío' : t.submitBtn}
+              {t.submitBtn}
             </button>
-            {cart.length > 0 && (
-              <p class="text-xs text-navy-400 text-center mt-3">
+            <p class="text-xs text-gray-500 text-center mt-3">
                 Serás redirigido a Mercado Pago o verás los datos para transferencia.
               </p>
-            )}
           </div>
 
-          <div class="card p-6 bg-surface-50">
-            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Información</h3>
-            <ul class="space-y-3 text-sm text-navy-300">
+          <div class="card p-6 bg-gray-50">
+            <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Información</h3>
+            <ul class="space-y-3 text-sm text-gray-600">
               <li class="flex items-start gap-2">
                 <svg class="w-4 h-4 text-green-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
                 <span>Envío 24-48hs a CABA y GBA</span>
@@ -310,13 +305,13 @@ const total = subtotal + shipping;
       <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
         <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
       </div>
-      <h2 class="text-2xl font-bold text-white mb-2" id="success-title">{t.success}</h2>
-      <p class="text-navy-300 mb-6" id="success-message">{t.successMsg}</p>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2" id="success-title">{t.success}</h2>
+      <p class="text-gray-600 mb-6 break-all" id="success-message">{t.successMsg}</p>
       <div class="flex gap-3">
         <button id="success-continue" class="flex-1 btn btn-primary py-3">
           {t.backToStore}
         </button>
-        <button id="success-whatsapp" class="btn btn-outline text-white border-white/30 hover:bg-white/10 py-3">
+        <button id="success-whatsapp" class="btn btn-outline py-3">
           <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
           {t.contactWhatsApp}
         </button>
@@ -330,8 +325,8 @@ const total = subtotal + shipping;
       <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
         <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </div>
-      <h2 class="text-2xl font-bold text-white mb-2">{t.error}</h2>
-      <p class="text-navy-300 mb-6" id="error-message">{t.errorMsg}</p>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">{t.error}</h2>
+      <p class="text-gray-600 mb-6" id="error-message">{t.errorMsg}</p>
       <button id="error-close" class="w-full btn btn-primary py-3">
         Entendido
       </button>
@@ -340,178 +335,137 @@ const total = subtotal + shipping;
 
   <Footer locale={locale} />
 
-  <script is:inline>
+  <script>
+    const API_URL = import.meta.env.PUBLIC_API_URL || '';
+    const API_KEY = import.meta.env.PUBLIC_APP_API_KEY || '';
+
+    type CartItem = { id: string; name: string; price: number; quantity: number };
+
+    const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const money = (n: number) => '$ ' + n.toLocaleString('es-AR');
+    const escape = (text: string) => { const el = document.createElement('div'); el.textContent = text; return el.innerHTML; };
+
+    const form = byId<HTMLFormElement>('checkout-form');
+    const submitBtn = byId<HTMLButtonElement>('submit-order');
+    const submitLabel = submitBtn.textContent?.trim() || '';
+    const cart: CartItem[] = JSON.parse(localStorage.getItem('diptokill-cart') || '[]');
+    const items = cart.map((item) => ({ product_id: item.id, quantity: item.quantity }));
+
     // Verificación de edad
-    const ageModal = document.querySelector('[id="age-confirm-checkout"]');
-    const checkoutForm = document.getElementById('checkout-form');
-    const submitBtn = document.getElementById('submit-order');
+    const ageModal = byId('age-modal-checkout');
+    if (localStorage.getItem('diptokill-age-verified') !== 'true') ageModal.classList.remove('hidden');
+    byId('age-confirm-checkout').addEventListener('click', () => {
+      localStorage.setItem('diptokill-age-verified', 'true');
+      ageModal.classList.add('hidden');
+    });
 
-    if (ageModal) {
-      ageModal.addEventListener('click', () => {
-        localStorage.setItem('diptokill-age-verified', 'true');
-        document.querySelector('[id="age-modal-checkout"]')?.classList.add('hidden');
-      });
-    }
-
-    // Renderizar items del carrito
-    const itemsContainer = document.getElementById('checkout-items');
-    const cartRaw = localStorage.getItem('diptokill-cart');
-    const cart = cartRaw ? JSON.parse(cartRaw) : [];
-
-    if (itemsContainer && cart.length > 0) {
-      itemsContainer.innerHTML = cart.map(item => `
-        <div class="flex items-center gap-3 mb-3 pb-3 border-b border-navy-800/50 last:border-0">
-          <img src="${item.image || '/images/og-default.jpg'}" alt="${item.name}" class="w-10 h-10 object-cover rounded-lg">
-          <div class="flex-1 min-w-0">
-            <h4 class="text-sm font-bold text-white line-clamp-1">${item.name}</h4>
-            <p class="text-xs text-navy-300">$ ${item.price.toLocaleString()} x ${item.quantity}</p>
-          </div>
-          <span class="font-medium text-white">$ ${(item.price * item.quantity).toLocaleString()}</span>
+    byId('checkout-items').innerHTML = cart.map((item) => `
+      <div class="flex items-center gap-3 mb-3 pb-3 border-b border-gray-100 last:border-0">
+        <div class="flex-1 min-w-0">
+          <h4 class="text-sm font-bold text-gray-900">${escape(item.name)}</h4>
+          <p class="text-xs text-gray-600">${money(item.price)} x ${item.quantity}</p>
         </div>
-      `).join('');
-    }
+        <span class="font-medium text-gray-900">${money(item.price * item.quantity)}</span>
+      </div>`).join('');
 
-    // Habilitar botón de submit solo si hay items y formulario válido
-    const updateSubmitButton = () => {
-      const hasItems = cart.length > 0;
-      const formValid = checkoutForm && checkoutForm.checkoutValidity ? checkoutForm.checkoutValidity() : true;
-      const privacyChecked = document.getElementById('privacy_accepted')?.checked;
-      const ageChecked = document.getElementById('age_verified')?.checked;
-      
-      if (submitBtn) {
-        submitBtn.disabled = !(hasItems && formValid && privacyChecked && ageChecked);
+    // CABA y Buenos Aires usan la tarifa CABA/GBA; el resto, la del interior.
+    const shippingMethod = () =>
+      ['Buenos Aires', 'Capital Federal'].includes(byId<HTMLSelectElement>('province').value) ? 'caba_gba' : 'interior';
+    const paymentMethod = () => document.querySelector<HTMLInputElement>('input[name="payment_method"]:checked')?.value || 'mercadopago';
+
+    const api = async (path: string, body: unknown) => {
+      const response = await fetch(`${API_URL}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error(`API ${response.status}`);
+      return response.json();
+    };
+
+    // Los totales los calcula la API, para que coincidan con el pedido
+    let quoteRequest = 0;
+    const updateTotals = async () => {
+      if (!items.length) return;
+      const current = ++quoteRequest;
+      try {
+        const q = await api('/quote', { items, shipping_method: shippingMethod(), payment_method: paymentMethod() });
+        if (current !== quoteRequest) return;
+        byId('checkout-subtotal').textContent = money(q.subtotal);
+        byId('checkout-shipping').textContent = q.shipping ? money(q.shipping) : 'Gratis';
+        byId('checkout-discount').textContent = '- ' + money(q.transfer_discount);
+        byId('discount-row').classList.toggle('hidden', !q.transfer_discount);
+        byId('discount-row').classList.toggle('flex', !!q.transfer_discount);
+        byId('checkout-total').textContent = money(q.total);
+      } catch (error) {
+        console.error(error);
       }
     };
 
-    // Escuchar cambios en el formulario
-    if (checkoutForm) {
-      checkoutForm.addEventListener('input', updateSubmitButton);
-      checkoutForm.addEventListener('change', updateSubmitButton);
-    }
+    const updateSubmitButton = () => {
+      submitBtn.disabled = !(items.length && form.checkValidity());
+    };
+    if (!items.length) submitBtn.textContent = 'Tu carrito está vacío';
 
+    // Algunos campos están fuera del <form> (atributo form=), por eso se escucha en document
+    document.addEventListener('input', updateSubmitButton);
+    document.addEventListener('change', (e) => {
+      updateSubmitButton();
+      const name = (e.target as HTMLInputElement).name;
+      if (name === 'province' || name === 'payment_method') updateTotals();
+    });
     updateSubmitButton();
+    updateTotals();
 
-    // Manejar envío del formulario
-    if (checkoutForm && submitBtn) {
-      checkoutForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const text = (name: string) => String(data.get(name) || '');
 
-        const formData = new FormData(checkoutForm);
-        const orderData = {
+      submitBtn.textContent = 'Procesando...';
+      submitBtn.disabled = true;
+
+      try {
+        const result = await api('/orders', {
           customer: {
-            first_names: formData.get('first_names'),
-            last_names: formData.get('last_names'),
-            age: parseInt(formData.get('age')),
-            email: formData.get('email'),
-            phone: formData.get('phone'),
+            first_names: text('first_names'),
+            last_names: text('last_names'),
+            age: parseInt(text('age'), 10),
+            email: text('email'),
+            phone: text('phone'),
           },
-          address: {
-            street: formData.get('street'),
-            city: formData.get('city'),
-            province: formData.get('province'),
-            postal_code: formData.get('postal_code'),
-          },
-          items: cart.map(item => ({
-            product_id: item.id,
-            quantity: item.quantity,
-          })),
-          shipping_method: 'caba_gba',
-          payment_method: formData.get('payment_method'),
+          address: { street: text('street'), city: text('city'), province: text('province'), postal_code: text('postal_code') },
+          notes: text('notes'),
+          items,
+          shipping_method: shippingMethod(),
+          payment_method: text('payment_method'),
           privacy_accepted: true,
           reminders_opt_in: false,
-        };
+        });
 
-        submitBtn.textContent = '{t.submitting}';
-        submitBtn.disabled = true;
+        sessionStorage.setItem('diptokill-last-order', JSON.stringify({ code: result.code, token: result.access_token, total: result.total }));
+        localStorage.removeItem('diptokill-cart');
+        window.dispatchEvent(new CustomEvent('cart-updated', { detail: { cart: [] } }));
 
-        try {
-          const API_BASE_URL = import.meta.env.PUBLIC_API_URL || 'https://institucional.laboratoriospincen.com.ar/api';
-          const APP_API_KEY = import.meta.env.PUBLIC_APP_API_KEY || '';
-
-          const response = await fetch(\`\${API_BASE_URL}/orders\`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-API-Key': APP_API_KEY,
-            },
-            body: JSON.stringify(orderData),
-          });
-
-          if (!response.ok) {
-            throw new Error('Error al crear el pedido');
-          }
-
-          const result = await response.json();
-
-          // Guardar código de pedido y token para rastreo
-          sessionStorage.setItem('diptokill-last-order', JSON.stringify({
-            code: result.code,
-            token: result.access_token,
-            total: result.total,
-          }));
-
-          // Limpiar carrito
-          localStorage.removeItem('diptokill-cart');
-          window.dispatchEvent(new CustomEvent('cart-updated', { detail: { cart: [] } }));
-
-          // Mostrar modal de éxito
-          const successModal = document.getElementById('success-modal');
-          const successTitle = document.getElementById('success-title');
-          const successMessage = document.getElementById('success-message');
-
-          if (successModal) successModal.classList.remove('hidden');
-          if (successTitle) successTitle.textContent = '{t.success}';
-          if (successMessage) successMessage.textContent = '{t.successMsg} - Pedido: ' + result.code;
-
-          // Botones del modal de éxito
-          const continueBtn = document.getElementById('success-continue');
-          const whatsappBtn = document.getElementById('success-whatsapp');
-
-          if (continueBtn) {
-            continueBtn.onclick = () => {
-              successModal.classList.add('hidden');
-              window.location.href = '/ventas/';
-            };
-          }
-
-          if (whatsappBtn) {
-            whatsappBtn.onclick = () => {
-              const orderCode = result.code;
-              const msg = `Hola! Quisiera consultar por mi pedido ${orderCode} de DiptoKill-Bt®`;
-              window.open(`https://wa.me/5491171102222?text=${encodeURIComponent(msg)}`, '_blank');
-              successModal.classList.add('hidden');
-            };
-          }
-
-        } catch (error) {
-          console.error(error);
-          submitBtn.textContent = '{t.submitBtn}';
-          submitBtn.disabled = false;
-
-          const errorModal = document.getElementById('error-modal');
-          const errorMessage = document.getElementById('error-message');
-
-          if (errorModal) errorModal.classList.remove('hidden');
-          if (errorMessage) errorMessage.textContent = '{t.errorMsg}';
-
-          const closeBtn = document.getElementById('error-close');
-          if (closeBtn) {
-            closeBtn.onclick = () => errorModal.classList.add('hidden');
-          }
+        const payment = result.payment;
+        if (payment.checkout_url) {
+          window.location.href = payment.checkout_url;
+          return;
         }
-      });
-    }
 
-    // Cerrar modales al hacer click fuera
-    document.addEventListener('click', (e) => {
-      const successModal = document.getElementById('success-modal');
-      const errorModal = document.getElementById('error-modal');
-      
-      if (successModal && e.target === successModal) {
-        successModal.classList.add('hidden');
-      }
-      if (errorModal && e.target === errorModal) {
-        errorModal.classList.add('hidden');
+        const detail = payment.method === 'transferencia'
+          ? `Transferí ${money(result.total)} al alias ${payment.alias} (${payment.holder}).`
+          : 'No pudimos abrir Mercado Pago. Escribinos por WhatsApp para coordinar el pago.';
+        byId('success-message').textContent = `Pedido ${result.code}. ${detail} Código de consulta: ${result.access_token}`;
+        byId('success-modal').classList.remove('hidden');
+        byId('success-continue').onclick = () => { window.location.href = '/ventas/'; };
+        byId('success-whatsapp').onclick = () => { window.open(result.whatsapp_url, '_blank'); };
+      } catch (error) {
+        console.error(error);
+        submitBtn.textContent = submitLabel;
+        submitBtn.disabled = false;
+        byId('error-modal').classList.remove('hidden');
+        byId('error-close').onclick = () => byId('error-modal').classList.add('hidden');
       }
     });
   </script>

@@ -3,9 +3,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import ProductCard from '@/components/ProductCard.astro';
-import CartIcon from '@/components/CartIcon.tsx';
 
-const locale = (Astro.url.pathname.split('/')[1] || 'es') as 'es' | 'pt';
+const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
 
 // Cargar catálogo desde el JSON
 import catalogData from '../../../api/data/catalog.json';
@@ -86,9 +85,8 @@ const structuredData = {
   },
 };
 
-const ageVerified = localStorage ? localStorage.getItem('diptokill-age-verified') === 'true' : false;
+const ageVerified = false; // se resuelve en el navegador
 
-const cartCount = localStorage ? (JSON.parse(localStorage.getItem('diptokill-cart') || '[]') as any[]).reduce((sum, item) => sum + item.quantity, 0) : 0;
 ---
 
 <BaseLayout
@@ -257,8 +255,7 @@ const cartCount = localStorage ? (JSON.parse(localStorage.getItem('diptokill-car
       </div>
 
       <div id="cart-sidebar-content" class="flex-1 overflow-y-auto p-6">
-        {cartCount === 0 ? (
-          <div class="text-center py-12">
+        <div id="cart-empty" class="text-center py-12">
             <svg class="w-16 h-16 text-gray-200 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17" /></svg>
             <h3 class="text-lg font-bold text-gray-900 mb-2">{t.emptyCart}</h3>
             <p class="text-gray-600 mb-6">Agregá productos desde el catálogo de arriba.</p>
@@ -266,7 +263,7 @@ const cartCount = localStorage ? (JSON.parse(localStorage.getItem('diptokill-car
               {t.continueShopping}
             </button>
           </div>
-        ) : (
+        <div id="cart-filled" class="hidden">
           <div class="space-y-4" id="cart-sidebar-items">
             <!-- Items injected by JS -->
           </div>
@@ -312,7 +309,7 @@ const cartCount = localStorage ? (JSON.parse(localStorage.getItem('diptokill-car
               Serás redirigido a Mercado Pago o verás los datos para transferencia.
             </p>
           </div>
-        )}
+        </div>
       </div>
     </div>
   </aside>
@@ -325,7 +322,7 @@ const cartCount = localStorage ? (JSON.parse(localStorage.getItem('diptokill-car
 
   <Footer locale={locale} />
 
-  <script is:inline>
+  <script>
     // Age verification
     const ageModal = document.getElementById('age-modal');
     const ageConfirm = document.getElementById('age-confirm');
@@ -335,6 +332,8 @@ const cartCount = localStorage ? (JSON.parse(localStorage.getItem('diptokill-car
       localStorage.setItem('diptokill-age-verified', 'true');
       if (ageModal) ageModal.classList.add('hidden');
     }
+
+    if (localStorage.getItem('diptokill-age-verified') === 'true' && ageModal) ageModal.classList.add('hidden');
 
     if (ageConfirm) ageConfirm.addEventListener('click', verifyAge);
     if (ageConfirmHero) ageConfirmHero.addEventListener('click', verifyAge);
@@ -385,6 +384,8 @@ const cartCount = localStorage ? (JSON.parse(localStorage.getItem('diptokill-car
 
       const cartRaw = localStorage.getItem('diptokill-cart');
       const cart = cartRaw ? JSON.parse(cartRaw) : [];
+      document.getElementById('cart-empty')?.classList.toggle('hidden', cart.length > 0);
+      document.getElementById('cart-filled')?.classList.toggle('hidden', cart.length === 0);
 
       if (cart.length === 0) {
         container.innerHTML = '';

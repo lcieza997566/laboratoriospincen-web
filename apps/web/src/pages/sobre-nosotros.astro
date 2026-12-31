@@ -3,7 +3,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 
-const locale = (Astro.url.pathname.split('/')[2] || 'es') as 'es' | 'pt';
+const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
+const base = locale === 'pt' ? '/pt' : '';
 
 const t = {
   es: {
@@ -24,7 +25,7 @@ const t = {
     title: 'Sobre Nós — Laboratorios Pincen S.A.',
     description: 'Pequena e média empresa de base tecnológica argentina. Fabricação de larvicidas biológicos à base de Bacillus thuringiensis (Bt) e DiptoKill-Bt® desde 2008.',
     heroTitle: 'Sobre Nós',
-    heroSubtitle': 'Uma pequena e média empresa de base tecnológica com mais de 20 anos de história em biotecnologia argentina.',
+    heroSubtitle: 'Uma pequena e média empresa de base tecnológica com mais de 20 anos de história em biotecnologia argentina.',
     historia: 'Nossa história',
     historiaDesc: 'Os Laboratorios Pincén S.A. surgem a partir de um projeto avaliado e aprovado pela Agência Nacional de Promoção Científica e Tecnológica (FONTAR 143/03). Desde 2008, desenvolvemos e fabricamos o DiptoKill-Bt®, o primeiro larvicida biológico argentino para o controle do mosquito Aedes aegypti.',
     planta: 'Nossa planta',
@@ -36,10 +37,6 @@ const t = {
   },
 }[locale];
 
-// Fix the typo above - this is a workaround
-const tPt = {
-  heroSubtitle: 'Uma pequena e média empresa de base tecnológica com mais de 20 anos de história em biotecnologia argentina.',
-};
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -84,10 +81,10 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
             {locale === 'es' ? t.heroSubtitle : tPt.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-6">
-            <a href={`/${locale}/facilities/`} class="w-full sm:w-auto btn btn-lg btn-primary">
+            <a href={`${base}/facilities/`} class="w-full sm:w-auto btn btn-lg btn-primary">
               Ver instalaciones →
             </a>
-            <a href={`/${locale}/lineas-de-investigacion/`} class="w-full sm:w-auto btn btn-lg btn-outline">
+            <a href={`${base}/lineas-de-investigacion/`} class="w-full sm:w-auto btn btn-lg btn-outline">
               Líneas de investigación
             </a>
           </div>

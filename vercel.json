@@ -1,34 +1,16 @@
 {
-  "version": 2,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "builds": [
-    {
-      "src": "apps/web/package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "distDir": "apps/web/dist"
-      }
-    },
-    {
-      "src": "api/index.py",
-      "use": "@vercel/python"
+  "installCommand": "npm install",
+  "buildCommand": "npm run build --workspace=apps/web",
+  "outputDirectory": "apps/web/dist",
+  "trailingSlash": true,
+  "build": {
+    "env": {
+      "PUBLIC_API_URL": "https://diptokill-api-production.up.railway.app/v1",
+      "PUBLIC_WHATSAPP_NUMBER": "5491171102222",
+      "PUBLIC_COMPANY_NAME": "Laboratorios Pincen S.A.",
+      "PUBLIC_COMPANY_CUIT": "30-70923985-2"
     }
-  ],
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/api/index.py"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/apps/web/dist/index.html"
-    }
-  ],
-  "env": {
-    "PUBLIC_API_URL": "https://diptokill-bt.com.ar/api",
-    "PUBLIC_APP_API_KEY": "@app_api_key",
-    "PUBLIC_WHATSAPP_NUMBER": "5491171102222",
-    "PUBLIC_COMPANY_NAME": "Laboratorios Pincen S.A.",
-    "PUBLIC_COMPANY_CUIT": "30-70923985-2"
   }
 }

@@ -13,6 +13,7 @@ from threading import Lock
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
@@ -113,6 +114,23 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="DiptoKill – Cuidémonos del Dengue (backend)", version="0.1.0", lifespan=lifespan)
+
+# La web llama a la API desde el navegador, desde otro dominio.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://laboratoriospincen.vercel.app",
+        "https://diptokill-tienda.vercel.app",
+        "https://institucional.laboratoriospincen.com.ar",
+        "https://www.laboratoriospincen.com.ar",
+        "https://diptokill-bt.com.ar",
+        "https://www.diptokill-bt.com.ar",
+        "http://localhost:4321",
+        "http://localhost:3000",
+    ],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-API-Key", "X-Order-Token"],
+)
 
 
 # ---------------------------------------------------------------- público
