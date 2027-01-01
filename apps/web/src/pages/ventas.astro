@@ -33,9 +33,9 @@ const t = {
     subtotal: 'Subtotal',
     shipping: 'Envío',
     total: 'Total',
-    freeShippingOver: 'Envío gratis en compras sobre $15.000',
+    freeShippingOver: 'Envío gratis desde $15.000 en CABA y GBA',
     shippingCabaGba: 'Envío CABA y GBA: $2.500',
-    shippingInterior: 'Envío al interior: $4.500',
+    shippingInterior: 'Envío al interior: $4.500 (gratis desde $25.000)',
     paymentTransfer: 'Transferencia bancaria (10% descuento)',
     paymentMercadoPago: 'Mercado Pago (tarjetas y efectivo)',
     ageVerified: 'Edad verificada',
@@ -61,9 +61,9 @@ const t = {
     subtotal: 'Subtotal',
     shipping: 'Entrega',
     total: 'Total',
-    freeShippingOver: 'Frete grátis em compras acima de R$ 300',
-    shippingCabaGba: 'Entrega CABA e GBA: R$ 50',
-    shippingInterior: 'Entrega para o interior: R$ 90',
+    freeShippingOver: 'Frete grátis a partir de AR$ 15.000 (CABA e GBA)',
+    shippingCabaGba: 'Entrega CABA e GBA: AR$ 2.500',
+    shippingInterior: 'Entrega para o interior: AR$ 4.500 (grátis a partir de AR$ 25.000)',
     paymentTransfer: 'Transferência bancária (10% desconto)',
     paymentMercadoPago: 'Mercado Pago (cartões e boleto)',
     ageVerified: 'Idade verificada',
@@ -78,11 +78,23 @@ const structuredData = {
   'url': `${SITE_URL}/ventas/`,
   'address': {
     '@type': 'PostalAddress',
-    'streetAddress': 'Calle 43 Nº 2843 esq. 129A',
-    'addressLocality': 'Ranelagh',
-    'addressRegion': 'Buenos Aires',
-    'postalCode': 'B1886BXE',
+    'streetAddress': 'Bolívar 553, Piso 4C',
+    'addressLocality': 'Buenos Aires',
+    'addressRegion': 'Ciudad Autónoma de Buenos Aires',
+    'postalCode': 'C1066',
     'addressCountry': 'AR',
+  },
+  'location': {
+    '@type': 'Place',
+    'name': 'Planta de producción — Ranelagh',
+    'address': {
+      '@type': 'PostalAddress',
+      'streetAddress': 'Calle 43 Nº 2843 esq. 129A',
+      'addressLocality': 'Ranelagh',
+      'addressRegion': 'Buenos Aires',
+      'postalCode': 'B1886BXE',
+      'addressCountry': 'AR',
+    },
   },
 };
 
@@ -107,7 +119,7 @@ const ageVerified = false; // se resuelve en el navegador
             <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
           <h2 class="text-xl font-bold text-gray-900 mb-2">{t.ageVerify}</h2>
-          <p class="text-gray-600 mb-6">{t.ageMsg}</h2>
+          <p class="text-gray-600 mb-6">{t.ageMsg}</p>
           <button
             id="age-confirm"
             class="w-full btn btn-primary py-3 text-sm"

@@ -4,12 +4,12 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const base = locale === 'pt' ? '/pt' : '';
+const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-production.up.railway.app/v1').replace(/\/v1\/?$/, '');
 
 const t = {
   es: {
-    admin: 'Bolívar 553, Piso 4C, C1066 - CABA',
-    planta: 'Calle 43 Nº 2843 esq. 129A, B1886BXE - Ranelagh, Pcia. de Buenos Aires',
+    office: 'Oficinas: Bolívar 553, Piso 4C, C1066 - CABA',
+    plant: 'Planta de producción: Calle 43 Nº 2843 esq. 129A, B1886BXE - Ranelagh, Buenos Aires',
     tel: '+54 9 11 7110-2222',
     email: 'info@laboratoriospincen.com.ar',
     whatsapp: 'WhatsApp',
@@ -18,18 +18,18 @@ const t = {
     tiendalink: 'Tienda en línea',
     tiendaurl: '/ventas/',
     privacidad: 'Política de Privacidad',
-    privacidadurl: 'https://lcieza997566.github.io/DiptoKill-Cuidemonos/site/privacidad.html',
+    privacidadurl: `${apiOrigin}/privacidad`,
     terminos: 'Términos y Condiciones',
-    terminosurl: '#',
+    terminosurl: '/terminos/',
     cookies: 'Cookies',
-    cookiesurl: '#',
+    cookiesurl: '/cookies/',
     contact: 'Contacto',
     powered: 'Desarrollado con',
     hechoen: 'Hecho en Argentina 🇦🇷',
   },
   pt: {
-    admin: 'Bolívar 553, Piso 4C, C1066 - CABA',
-    planta: 'Calle 43 Nº 2843 esq. 129A, B1886BXE - Ranelagh, Província de Buenos Aires',
+    office: 'Escritórios: Bolívar 553, Piso 4C, C1066 - CABA',
+    plant: 'Planta de produção: Calle 43 Nº 2843 esq. 129A, B1886BXE - Ranelagh, Buenos Aires',
     tel: '+54 9 11 7110-2222',
     email: 'info@laboratoriospincen.com.ar',
     whatsapp: 'WhatsApp',
@@ -38,11 +38,11 @@ const t = {
     tiendalink: 'Loja online',
     tiendaurl: '/ventas/',
     privacidad: 'Política de Privacidade',
-    privacidadurl: 'https://lcieza997566.github.io/DiptoKill-Cuidemonos/site/privacidad.html',
+    privacidadurl: `${apiOrigin}/privacidad`,
     terminos: 'Termos e Condições',
-    terminosurl: '#',
+    terminosurl: '/terminos/',
     cookies: 'Cookies',
-    cookiesurl: '#',
+    cookiesurl: '/cookies/',
     contact: 'Contato',
     powered: 'Desenvolvido com',
     hechoen: 'Feito na Argentina 🇦🇷',
@@ -53,8 +53,8 @@ const footerLinks = [
   { href: `https://wa.me/${t.tel.replace(/\D/g, '')}`, label: t.whatsapp, external: true },
   { href: `mailto:${t.email}`, label: t.email },
   { href: t.privacidadurl, label: t.privacidad, external: true },
-  { href: t.terminosurl, label: t.terminos, external: true },
-  { href: t.cookiesurl, label: t.cookies, external: true },
+  { href: t.terminosurl, label: t.terminos },
+  { href: t.cookiesurl, label: t.cookies },
 ];
 
 const socials = [
@@ -110,7 +110,10 @@ const socials = [
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round"/>
               <circle cx="12" cy="10" r="3" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
-            <span class="text-white">{t.admin}</span>
+            <span class="text-white">{t.office}</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="pl-8 text-white">{t.plant}</span>
           </li>
           <li class="flex items-start gap-3">
             <svg class="w-5 h-5 flex-shrink-0 text-navy-400 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -162,7 +165,7 @@ const socials = [
       </div>
       <div class="flex items-center gap-4 text-sm">
         <span class="hidden sm:block">{t.hechoen}</span>
-        <a href="#" class="hover:text-primary-500">Desarrollado con ❤️</a>
+        <span>{t.powered} ❤️</span>
       </div>
     </div>
   </div>

@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+
+const title = 'Cookies y almacenamiento local — Laboratorios Pincen S.A.';
+const description = 'Información sobre cookies y datos guardados localmente por el sitio de Laboratorios Pincen S.A.';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+};
+---
+
+<BaseLayout title={title} description={description} structuredData={structuredData}>
+  <Header locale="es" currentPath={Astro.url.pathname} />
+
+  <section class="section bg-gradient-navy py-16 text-white">
+    <div class="container-custom max-w-4xl">
+      <span class="text-sm font-semibold uppercase tracking-wider text-primary-200">Información legal</span>
+      <h1 class="mt-3 text-3xl font-display font-bold md:text-4xl">Cookies y almacenamiento local</h1>
+      <p class="mt-4 text-navy-200">Información sobre el almacenamiento local utilizado por la tienda.</p>
+    </div>
+  </section>
+
+  <section class="section bg-navy-900 text-white">
+    <article class="container-custom max-w-4xl space-y-8 leading-relaxed text-navy-100">
+      <div class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Uso actual del sitio</h2>
+        <p>
+          La tienda guarda en el almacenamiento local de tu navegador los artículos del carrito
+          (<code class="rounded bg-navy-800 px-1.5 py-0.5 text-primary-200">diptokill-cart</code>)
+          y tu confirmación de mayoría de edad
+          (<code class="rounded bg-navy-800 px-1.5 py-0.5 text-primary-200">diptokill-age-verified</code>).
+          Estos datos permiten conservar el carrito y no volver a mostrar la verificación en cada visita.
+        </p>
+        <p>
+          El sitio no utiliza cookies propias de analítica o publicidad en su implementación actual. Si seguís un
+          enlace a un servicio externo —por ejemplo, el proveedor de pagos o WhatsApp— ese servicio puede utilizar
+          sus propias cookies, sujeto a sus políticas.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Cómo borrar estos datos</h2>
+        <p>
+          Podés eliminar el almacenamiento del sitio desde los ajustes de privacidad de tu navegador. Al hacerlo,
+          también se borrarán el carrito guardado y la confirmación de edad.
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <Footer locale="es" />
+</BaseLayout>

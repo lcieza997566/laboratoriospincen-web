@@ -17,7 +17,8 @@ const t = {
     planta: 'Nuestra planta',
     plantaDesc: 'Radicados en Berazategui, contamos con una planta de 400m² cubierta sobre un predio de 10.000 m², equipada para cultivo in vitro, bioterio animal y fermentaciones industriales.',
     registro: 'Registro y certificaciones',
-    registroDesc: 'DiptoKill-Bt® cuenta con PAMS Nro. 027.844 (Ministerio de Salud Pcia. de Bs.As) y RNE 020046396 (Ministerio de Salud de la Nación).',
+    registroDesc: 'La renovación del PAMS se tramita bajo el expediente EX-2025-07304855. Según la normativa aplicable a este trámite de renovación, el silencio administrativo habilita la continuidad de la venta. RNE 020046396.',
+    registroLink: 'Ver rótulo del producto',
     equipo: 'Nuestro equipo',
     equipoDesc: 'Científicos, técnicos y profesionales dedicados a la investigación aplicada y la producción de biotecnología de impacto.',
   },
@@ -31,7 +32,8 @@ const t = {
     planta: 'Nossa planta',
     plantaDesc: 'Localizados em Berazategui, contamos com uma planta de 400m² coberta sobre um terreno de 10.000 m², equipada para cultivo in vitro, biotério animal e fermentações industriais.',
     registro: 'Registro e certificações',
-    registroDesc: 'O DiptoKill-Bt® possui PAMS Nro. 027.844 (Ministério da Saúde da Província de Buenos Aires) e RNE 020046396 (Ministério da Saúde da Nação).',
+    registroDesc: 'A renovação do PAMS tramita sob o processo EX-2025-07304855. De acordo com a regulamentação aplicável a esta renovação, o silêncio administrativo autoriza a continuidade das vendas. RNE 020046396.',
+    registroLink: 'Ver rótulo do produto',
     equipo: 'Nossa equipe',
     equipoDesc: 'Cientistas, técnicos e profissionais dedicados à pesquisa aplicada e à produção de biotecnologia de impacto.',
   },
@@ -47,11 +49,23 @@ const structuredData = {
   'vatID': 'AR-30-70923985-2',
   'address': {
     '@type': 'PostalAddress',
-    'streetAddress': 'Calle 43 Nº 2843 esq. 129A',
-    'addressLocality': 'Ranelagh',
-    'addressRegion': 'Buenos Aires',
-    'postalCode': 'B1886BXE',
+    'streetAddress': 'Bolívar 553, Piso 4C',
+    'addressLocality': 'Buenos Aires',
+    'addressRegion': 'Ciudad Autónoma de Buenos Aires',
+    'postalCode': 'C1066',
     'addressCountry': 'AR',
+  },
+  'location': {
+    '@type': 'Place',
+    'name': 'Planta de producción — Ranelagh',
+    'address': {
+      '@type': 'PostalAddress',
+      'streetAddress': 'Calle 43 Nº 2843 esq. 129A',
+      'addressLocality': 'Ranelagh',
+      'addressRegion': 'Buenos Aires',
+      'postalCode': 'B1886BXE',
+      'addressCountry': 'AR',
+    },
   },
 };
 
@@ -78,7 +92,7 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
             {t.heroTitle}
           </h1>
           <p class="text-lg md:text-xl text-navy-300 max-w-lg leading-relaxed">
-            {locale === 'es' ? t.heroSubtitle : tPt.heroSubtitle}
+            {t.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-6">
             <a href={`${base}/facilities/`} class="w-full sm:w-auto btn btn-lg btn-primary">
@@ -147,6 +161,16 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
             </div>
             <h3 class="text-lg font-bold text-white mb-2">{item.title}</h3>
             <p class="text-sm text-navy-300 leading-relaxed">{item.desc}</p>
+            {item.icon === 'award' && (
+              <a
+                href="/images/marbete-diptokill-bt-2026.png"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-block text-sm font-medium text-primary-300 underline hover:text-primary-200"
+              >
+                {t.registroLink}
+              </a>
+            )}
           </article>
         ))}
       </div>

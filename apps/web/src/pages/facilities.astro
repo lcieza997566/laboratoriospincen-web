@@ -63,17 +63,17 @@ const heroImage = '/images/plataforma_reactores.png';
 >
   <Header locale={locale} currentPath={Astro.url.pathname} />
 
-  <section class="relative section py-20 lg:py-32">
+  <section class="relative section bg-gradient-navy py-20 lg:py-32 text-white">
     <div class="container-custom">
       <div class="grid lg:grid-cols-2 gap-12 items-center">
         <div class="space-y-6 animate-slide-up">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-500/15 text-primary-200 text-xs font-semibold tracking-wide uppercase border border-primary-400/30">
             Facilities
           </span>
           <h1 class="text-4xl md:text-5xl font-display font-bold text-white text-balance leading-[1.1]">
             {t.heroTitle}
           </h1>
-          <p class="text-lg md:text-xl text-navy-300 max-w-lg leading-relaxed">
+          <p class="text-lg md:text-xl text-navy-200 max-w-lg leading-relaxed">
             {t.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-6">
@@ -83,25 +83,56 @@ const heroImage = '/images/plataforma_reactores.png';
           </div>
         </div>
 
-        <div class="relative animate-scale-in" style="animation-delay: 100ms;">
-          <div class="aspect-video rounded-2xl overflow-hidden shadow-premium border border-navy-800/50 group">
+        <div class="grid h-[360px] grid-cols-2 grid-rows-2 gap-3 sm:h-[460px] animate-scale-in" style="animation-delay: 100ms;">
+          <figure class="group relative row-span-2 overflow-hidden rounded-2xl border border-white/10 shadow-premium">
             <img
-              src={heroImage}
-              alt="Plataforma de reactores y fermentadores"
+              src="/images/facilities-biorreactores.jpg"
+              alt="Biorreactores industriales de acero inoxidable en la planta de Ranelagh"
               width={800}
-              height={450}
+              height={960}
               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              loading="eager"
+              decoding="async"
+            />
+            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-4 pb-4 pt-10 text-sm font-medium text-white">
+              Biorreactores industriales
+            </figcaption>
+          </figure>
+          <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
+            <img
+              src="/images/facilities-turbinas-rushtom.jpg"
+              alt="Turbina mezcladora dentro de un reactor"
+              width={320}
+              height={480}
+              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
               decoding="async"
             />
-          </div>
+            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-8 text-xs font-medium text-white">
+              Mezcla y agitación
+            </figcaption>
+          </figure>
+          <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
+            <img
+              src="/images/plataforma_reactores.png"
+              alt="Plataforma de reactores y fermentadores"
+              width={340}
+              height={201}
+              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-8 text-xs font-medium text-white">
+              Planta de producción
+            </figcaption>
+          </figure>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Facilities -->
-  <section class="section bg-surface-50">
+  <section class="section bg-navy-900 text-white">
     <div class="container-custom">
       <div class="grid md:grid-cols-3 gap-6">
         {[
@@ -121,8 +152,8 @@ const heroImage = '/images/plataforma_reactores.png';
             icon: 'factory',
           },
         ].map((item) => (
-          <article class="card-hover p-6 animate-fade-in">
-            <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600 mb-4">
+          <article class="card-hover p-6 animate-fade-in bg-navy-950/70 border-navy-700 hover:border-primary-400/50">
+            <div class="w-10 h-10 rounded-lg bg-primary-500/15 flex items-center justify-center text-primary-300 mb-4">
               {item.icon === 'flask' ? (
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 3V2m6-2l4 4m-6 2h9l-4 4m1 0l-4-4m5 8v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 01-1.41-0.57 2 2 0 010-2.81 8 8 0 002.53-0.91V15a8 8 0 000 16z"/></svg>
               ) : item.icon === 'paw' ? (
@@ -132,7 +163,7 @@ const heroImage = '/images/plataforma_reactores.png';
               )}
             </div>
             <h3 class="text-lg font-bold text-white mb-2">{item.title}</h3>
-            <p class="text-sm text-navy-300 leading-relaxed">{item.desc}</p>
+            <p class="text-sm text-navy-200 leading-relaxed">{item.desc}</p>
           </article>
         ))}
       </div>

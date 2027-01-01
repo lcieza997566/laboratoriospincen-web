@@ -104,7 +104,7 @@ const provinces = [
   'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tucumán', 'Tierra del Fuego',
 ];
 
-// Las páginas legales las publica la API
+// La política de privacidad está publicada por la API.
 const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-production.up.railway.app/v1').replace(/\/v1\/?$/, '');
 ---
 
@@ -149,23 +149,23 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
               <h2 class="text-lg font-bold text-gray-900 mb-4">{t.formTitle}</h2>
               <div class="grid md:grid-cols-2 gap-6">
                 <div>
-                  <label class="label">{t.firstName}</label>
+                  <label class="label" for="first_names">{t.firstName}</label>
                   <input type="text" name="first_names" id="first_names" class="input" required placeholder="Juan" />
                 </div>
                 <div>
-                  <label class="label">{t.lastName}</label>
+                  <label class="label" for="last_names">{t.lastName}</label>
                   <input type="text" name="last_names" id="last_names" class="input" required placeholder="Pérez" />
                 </div>
                 <div>
-                  <label class="label">{t.email}</label>
+                  <label class="label" for="email">{t.email}</label>
                   <input type="email" name="email" id="email" class="input" required placeholder="juan@email.com" />
                 </div>
                 <div>
-                  <label class="label">{t.phone}</label>
+                  <label class="label" for="phone">{t.phone}</label>
                   <input type="tel" name="phone" id="phone" class="input" required placeholder="+54 9 11 2233 4455" />
                 </div>
                 <div>
-                  <label class="label">{t.age}</label>
+                  <label class="label" for="age">{t.age}</label>
                   <input type="number" name="age" id="age" class="input" min="18" max="120" required placeholder="30" />
                   <p class="text-xs text-gray-500 mt-1">{t.ageHelp}</p>
                 </div>
@@ -176,26 +176,26 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
               <h2 class="text-lg font-bold text-gray-900 mb-4">{t.addressTitle}</h2>
               <div class="grid md:grid-cols-2 gap-6">
                 <div>
-                  <label class="label">{t.street}</label>
+                  <label class="label" for="street">{t.street}</label>
                   <input type="text" name="street" id="street" class="input" required placeholder="Calle Falsa 123" />
                 </div>
                 <div>
-                  <label class="label">{t.city}</label>
+                  <label class="label" for="city">{t.city}</label>
                   <input type="text" name="city" id="city" class="input" required placeholder="Ranelagh" />
                 </div>
                 <div>
-                  <label class="label">{t.province}</label>
+                  <label class="label" for="province">{t.province}</label>
                   <select name="province" id="province" class="input" required>
                     {provinces.map((p) => <option value={p}>{p}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label class="label">{t.postalCode}</label>
+                  <label class="label" for="postal_code">{t.postalCode}</label>
                   <input type="text" name="postal_code" id="postal_code" class="input" placeholder="B1886BXE" />
                 </div>
               </div>
               <div>
-                <label class="label">{t.notes}</label>
+                <label class="label" for="notes">{t.notes}</label>
                 <textarea name="notes" id="notes" class="input" rows="3" placeholder={t.notesPlaceholder}></textarea>
               </div>
             </div>
@@ -224,9 +224,9 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
               <div>
                 <label for="privacy_accepted" class="text-sm font-medium text-gray-900">{t.privacyLabel}</label>
                 <div class="text-xs text-gray-500">
-                  <a href={`${apiOrigin}/privacidad`} class="text-primary-600 hover:underline">{t.privacyLink}</a>
+                  <a href="/terminos/" class="text-primary-600 hover:underline">{t.privacyLink}</a>
                   {' y '}
-                  <a href={`${apiOrigin}/eliminar-datos`} class="text-primary-600 hover:underline">{t.privacyLink2}</a>
+                  <a href={`${apiOrigin}/privacidad`} class="text-primary-600 hover:underline" target="_blank" rel="noopener noreferrer">{t.privacyLink2}</a>
                 </div>
               </div>
             </div>

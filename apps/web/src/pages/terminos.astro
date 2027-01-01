@@ -1,0 +1,80 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+
+const title = 'Términos y Condiciones — Laboratorios Pincen S.A.';
+const description = 'Condiciones generales de uso del sitio y de compra en la tienda online de Laboratorios Pincen S.A.';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+};
+---
+
+<BaseLayout title={title} description={description} structuredData={structuredData}>
+  <Header locale="es" currentPath={Astro.url.pathname} />
+
+  <section class="section bg-gradient-navy py-16 text-white">
+    <div class="container-custom max-w-4xl">
+      <span class="text-sm font-semibold uppercase tracking-wider text-primary-200">Información legal</span>
+      <h1 class="mt-3 text-3xl font-display font-bold md:text-4xl">Términos y Condiciones</h1>
+      <p class="mt-4 text-navy-200">Condiciones generales para el uso de este sitio y la tienda online.</p>
+    </div>
+  </section>
+
+  <section class="section bg-navy-900 text-white">
+    <article class="container-custom max-w-4xl space-y-8 leading-relaxed text-navy-100">
+      <p>
+        Estos términos describen el uso del sitio web y la tienda online de Laboratorios Pincen S.A. Al navegar
+        o iniciar una compra, aceptás estas condiciones y la Política de Privacidad aplicable. Si no estás de
+        acuerdo, no continúes con la compra.
+      </p>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Información de productos y precios</h2>
+        <p>
+          La información publicada es general. La presentación, disponibilidad, precio, descuentos, medios de pago
+          y costos de envío aplicables a una compra son los que se informan en el checkout antes de confirmar el
+          pedido. Las instrucciones, precauciones y condiciones de uso del producto son las que figuran en su rótulo
+          vigente.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Pedidos, pagos y entrega</h2>
+        <p>
+          Enviar un pedido inicia su procesamiento; la confirmación y el estado se informarán por los medios
+          disponibles. Los pagos se procesan mediante la opción seleccionada en el checkout y, cuando corresponda,
+          por el proveedor de pago externo. La dirección, modalidad, costo y plazo estimado de entrega se muestran
+          durante la compra.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Cancelaciones, cambios y derechos del consumidor</h2>
+        <p>
+          Estas condiciones no limitan los derechos que reconocen las normas de defensa del consumidor aplicables.
+          Para consultas sobre un pedido, cambios, cancelaciones o inconvenientes con el producto, escribinos a
+          <a class="text-primary-300 underline hover:text-primary-200" href="mailto:info@laboratoriospincen.com.ar">
+            info@laboratoriospincen.com.ar
+          </a>
+          o por
+          <a class="text-primary-300 underline hover:text-primary-200" href="https://wa.me/5491171102222" target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-bold text-white">Uso del sitio y contacto</h2>
+        <p>
+          No uses el sitio de manera fraudulenta ni interfieras con su funcionamiento. Para consultas generales,
+          comunicate con Laboratorios Pincen S.A. a través de los canales publicados en el pie de página.
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <Footer locale="es" />
+</BaseLayout>

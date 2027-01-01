@@ -51,7 +51,7 @@ const structuredData = {
   },
 };
 
-const heroImage = '/images/a729089638c3cfe1b1085cc189bea214_648x432_fit.jpg';
+const heroImage = '/images/00ad0d3a03b13a87bfc01874c10b58d8_624x416_fit.jpg';
 ---
 
 <BaseLayout
@@ -92,18 +92,13 @@ const heroImage = '/images/a729089638c3cfe1b1085cc189bea214_648x432_fit.jpg';
           <div class="aspect-video rounded-2xl overflow-hidden shadow-premium border border-navy-800/50 group">
             <img
               src={heroImage}
-              alt="Investigación epigenética"
+              alt="Células observadas al microscopio para investigación epigenética"
               width={800}
               height={450}
-              class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
               decoding="async"
             />
-            <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
-              <div class="w-16 h-16 rounded-full bg-primary-500 flex items-center justify-center animate-pulse">
-                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -111,7 +106,7 @@ const heroImage = '/images/a729089638c3cfe1b1085cc189bea214_648x432_fit.jpg';
   </section>
 
   <!-- What / Epigenoma / ICER -->
-  <section class="section bg-surface-50">
+  <section class="section bg-navy-900 text-white">
     <div class="container-custom">
       <div class="grid md:grid-cols-3 gap-6">
         {[
@@ -131,8 +126,8 @@ const heroImage = '/images/a729089638c3cfe1b1085cc189bea214_648x432_fit.jpg';
             icon: 'sparkles',
           },
         ].map((item) => (
-          <article class="card-hover p-6 animate-fade-in">
-            <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600 mb-4">
+          <article class="card-hover p-6 animate-fade-in bg-navy-950/70 border-navy-700 hover:border-primary-400/50">
+            <div class="w-10 h-10 rounded-lg bg-primary-500/15 flex items-center justify-center text-primary-300 mb-4">
               {item.icon === 'question' ? (
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4a1 1 0 00-1-1H6a1 1 0 00-1 1v4a1 1 0 001 1h1v4a1 1 0 001 1h4a1 1 0 001-1v-4zM12 14l9-5-9-5-9 5 9 5z"/></svg>
               ) : item.icon === 'dna' ? (

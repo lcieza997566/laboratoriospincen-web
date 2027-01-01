@@ -10,7 +10,7 @@ const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | '
 const t = {
   es: {
     title: 'DiptoKill-BT® — Biolarvicida para el control del dengue',
-    description: 'Biolarvicida avanzado a base de Bacillus thuringiensis israelensis (B.t.i H-14) para el control efectivo de larvas de mosquito Aedes aegypti. Registro ANMAT y PAMS.',
+    description: 'Biolarvicida a base de Bacillus thuringiensis israelensis (B.t.i H-14) para el control de larvas de mosquito Aedes aegypti. Renovación del PAMS: expediente EX-2025-07304855.',
     heroTitle: 'DiptoKill-BT®',
     heroSubtitle: 'Biolarvicida avanzado para el control efectivo del mosquito Aedes aegypti.',
     cta: 'Ver producto',
@@ -76,7 +76,7 @@ const structuredData = {
   },
 };
 
-const heroImage = '/images/00ad0d3a03b13a87bfc01874c10b58d8_624x416_fit.jpg';
+const heroImage = '/images/a729089638c3cfe1b1085cc189bea214_648x432_fit.jpg';
 ---
 
 <BaseLayout
@@ -88,17 +88,17 @@ const heroImage = '/images/00ad0d3a03b13a87bfc01874c10b58d8_624x416_fit.jpg';
 >
   <Header locale={locale} currentPath={Astro.url.pathname} />
 
-  <section class="relative section py-20 lg:py-32">
+  <section class="relative section bg-gradient-navy py-20 lg:py-32 text-white">
     <div class="container-custom">
       <div class="grid lg:grid-cols-2 gap-12 items-center">
         <div class="space-y-6 animate-slide-up">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-500/15 text-primary-200 text-xs font-semibold tracking-wide uppercase border border-primary-400/30">
             {t.label}
           </span>
           <h1 class="text-4xl md:text-5xl font-display font-bold text-white text-balance leading-[1.1]">
             {t.heroTitle}
           </h1>
-          <p class="text-lg md:text-xl text-navy-300 max-w-lg leading-relaxed">
+          <p class="text-lg md:text-xl text-navy-200 max-w-lg leading-relaxed">
             {t.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-6">
@@ -112,10 +112,10 @@ const heroImage = '/images/00ad0d3a03b13a87bfc01874c10b58d8_624x416_fit.jpg';
         </div>
 
         <div class="relative animate-scale-in" style="animation-delay: 100ms;">
-          <div class="aspect-video rounded-2xl overflow-hidden shadow-2xl border border-gray-200 group">
+          <div class="aspect-video rounded-2xl overflow-hidden shadow-2xl border border-white/10 group">
             <img
               src={heroImage}
-              alt="DiptoKill-Bt producto"
+              alt="Mosquito Aedes aegypti, vector objetivo del biolarvicida DiptoKill-Bt"
               width={800}
               height={450}
               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -129,35 +129,35 @@ const heroImage = '/images/00ad0d3a03b13a87bfc01874c10b58d8_624x416_fit.jpg';
   </section>
 
   <!-- What / Problem / Solution / How -->
-  <section class="section bg-surface-50">
+  <section class="section bg-navy-900 text-white">
     <div class="container-custom">
       <div class="grid md:grid-cols-2 gap-8">
-        <article class="card-hover p-6 animate-fade-in">
-          <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600 mb-4">
+        <article class="card-hover p-6 animate-fade-in bg-navy-950/70 border-navy-700 hover:border-primary-400/50">
+          <div class="w-10 h-10 rounded-lg bg-primary-500/15 flex items-center justify-center text-primary-300 mb-4">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
           <h3 class="text-lg font-bold text-white mb-2">{t.what}</h3>
           <p class="text-sm text-navy-300 leading-relaxed">{t.whatDesc}</p>
         </article>
 
-        <article class="card-hover p-6 animate-fade-in" style="animation-delay: 100ms;">
-          <div class="w-10 h-10 rounded-lg bg-secondary-50 flex items-center justify-center text-secondary-600 mb-4">
+        <article class="card-hover p-6 animate-fade-in bg-navy-950/70 border-navy-700 hover:border-primary-400/50" style="animation-delay: 100ms;">
+          <div class="w-10 h-10 rounded-lg bg-secondary-500/15 flex items-center justify-center text-secondary-300 mb-4">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
           </div>
           <h3 class="text-lg font-bold text-white mb-2">{t.problem}</h3>
           <p class="text-sm text-navy-300 leading-relaxed">{t.problemDesc}</p>
         </article>
 
-        <article class="card-hover p-6 animate-fade-in" style="animation-delay: 200ms;">
-          <div class="w-10 h-10 rounded-lg bg-accent-50 flex items-center justify-center text-accent-600 mb-4">
+        <article class="card-hover p-6 animate-fade-in bg-navy-950/70 border-navy-700 hover:border-primary-400/50" style="animation-delay: 200ms;">
+          <div class="w-10 h-10 rounded-lg bg-accent-500/15 flex items-center justify-center text-accent-300 mb-4">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
           </div>
           <h3 class="text-lg font-bold text-white mb-2">{t.solution}</h3>
           <p class="text-sm text-navy-300 leading-relaxed">{t.solutionDesc}</p>
         </article>
 
-        <article class="card-hover p-6 animate-fade-in" style="animation-delay: 300ms;">
-          <div class="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center text-green-600 mb-4">
+        <article class="card-hover p-6 animate-fade-in bg-navy-950/70 border-navy-700 hover:border-primary-400/50" style="animation-delay: 300ms;">
+          <div class="w-10 h-10 rounded-lg bg-primary-500/15 flex items-center justify-center text-primary-300 mb-4">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
           </div>
           <h3 class="text-lg font-bold text-white mb-2">{t.how}</h3>
