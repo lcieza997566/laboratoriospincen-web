@@ -106,17 +106,17 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
   <Header locale={locale} currentPath={Astro.url.pathname} />
 
   <!-- Hero -->
-  <section class="relative overflow-hidden section pt-20 pb-32">
+  <section class="relative isolate overflow-hidden section bg-gradient-navy pt-20 pb-32 text-white">
     <div class="absolute inset-0 -z-10" aria-hidden="true">
-      <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-primary-50 rounded-full blur-3xl" />
-      <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-secondary-100 rounded-full blur-3xl" />
+      <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-primary-500/15 rounded-full blur-3xl" />
+      <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-400/10 rounded-full blur-3xl" />
     </div>
 
     <div class="container-custom">
       <div class="grid lg:grid-cols-2 gap-12 items-center">
         <div class="space-y-6 animate-slide-up">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
-            <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-500/15 text-primary-200 text-xs font-semibold tracking-wide uppercase border border-primary-400/30">
+            <span class="w-2 h-2 rounded-full bg-primary-400 animate-pulse" />
             Biotech Argentina
           </span>
           <h1 class="text-5xl md:text-7xl font-display font-bold text-white text-balance leading-[1.1]">
@@ -133,16 +133,16 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
               {t.cta}
             </a>
           </div>
-          <div class="mt-8 flex items-center gap-3 text-sm text-gray-500">
+          <div class="mt-8 flex items-center gap-3 text-sm text-navy-200">
             <span class="flex items-center gap-1">
-              <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+              <svg class="w-4 h-4 text-primary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
               <span>Registro ANMAT y PAMS vigente</span>
             </span>
           </div>
         </div>
 
         <div class="relative animate-scale-in" style="animation-delay: 100ms;">
-          <div class="relative h-[500px] rounded-2xl overflow-hidden shadow-xl border border-gray-100 group">
+          <div class="relative h-[500px] rounded-2xl overflow-hidden shadow-2xl border border-white/10 group">
             <img
               src={heroImage}
               alt={locale === 'es' ? 'Laboratorio Pincen - instalaciones' : 'Laboratório Pincen - instalações'}
@@ -166,12 +166,12 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
   <CallToAction locale={locale} variant="primary" />
 
   <!-- Features -->
-  <section class="section bg-surface-50">
+  <section class="section bg-navy-900 text-white">
     <div class="container-custom">
       <div class="text-center max-w-3xl mx-auto mb-16 animate-fade-in">
-        <span class="text-primary-600 font-semibold tracking-wide uppercase text-sm">{t.featuresTitle}</span>
+        <span class="text-primary-300 font-semibold tracking-wide uppercase text-sm">{t.featuresTitle}</span>
         <h2 class="text-3xl md:text-4xl font-display font-bold text-white mt-2">{locale === 'es' ? 'Ciencia aplicada' : 'Ciência aplicada'}</h2>
-        <p class="text-navy-300 mt-4 max-w-lg mx-auto">
+        <p class="text-navy-200 mt-4 max-w-lg mx-auto">
           {locale === 'es'
             ? 'Desarrollamos biotecnología de base con impacto real: desde el laboratorio hasta el territorio, con productos registrados y ciencia publicada.'
             : 'Desenvolvemos biotecnologia de base com impacto real: do laboratório ao território, com produtos registrados e ciência publicada.'}
@@ -184,8 +184,8 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
           t.innovation,
           t.production,
         ].map((feature) => (
-          <article class="card-hover p-6 animate-fade-in">
-            <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600 mb-4">
+          <article class="card-hover p-6 animate-fade-in bg-navy-950/70 border-navy-700 hover:border-primary-400/50">
+            <div class="w-10 h-10 rounded-lg bg-primary-500/15 flex items-center justify-center text-primary-300 mb-4">
               {feature.title === 'Investigación' || feature.title === 'Pesquisa' ? (
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               ) : feature.title === 'Innovación' || feature.title === 'Inovação' ? (
@@ -195,7 +195,7 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
               )}
             </div>
             <h3 class="text-lg font-bold text-white mb-2">{feature.title}</h3>
-            <p class="text-sm text-navy-300 leading-relaxed">{feature.desc}</p>
+            <p class="text-sm text-navy-200 leading-relaxed">{feature.desc}</p>
           </article>
         ))}
       </div>
