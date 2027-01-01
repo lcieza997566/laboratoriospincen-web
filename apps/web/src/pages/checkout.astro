@@ -45,6 +45,8 @@ const t = {
     successMsg: 'Tu pedido ha sido creado correctamente. Guardá el código para consultar su estado.',
     error: 'Error al crear el pedido',
     errorMsg: 'Hubo un problema procesando tu pedido. Intentá de nuevo o contactanos por WhatsApp.',
+    quoteError: 'No pudimos calcular el total del pedido. Verificá tu conexión e intentá nuevamente; no podemos recibir el pedido sin una cotización válida.',
+    retryQuote: 'Reintentar cotización',
     backToStore: 'Volver a la tienda',
     contactWhatsApp: 'O contactanos por WhatsApp',
   },
@@ -86,6 +88,8 @@ const t = {
     successMsg: 'Seu pedido foi criado com sucesso. Guarde o código para consultar o status.',
     error: 'Erro ao criar o pedido',
     errorMsg: 'Houve um problema processando seu pedido. Tente novamente ou entre em contato pelo WhatsApp.',
+    quoteError: 'Não foi possível calcular o total do pedido. Verifique sua conexão e tente novamente; não podemos receber o pedido sem uma cotação válida.',
+    retryQuote: 'Tentar cotação novamente',
     backToStore: 'Voltar à loja',
     contactWhatsApp: 'Ou entre em contato pelo WhatsApp',
   },
@@ -264,6 +268,10 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
                 <span id="checkout-total">-</span>
               </div>
             </div>
+            <div id="checkout-quote-error" class="hidden mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+              <p>{t.quoteError}</p>
+              <button id="retry-quote" type="button" class="mt-2 font-semibold underline">{t.retryQuote}</button>
+            </div>
             <button
               id="submit-order"
               type="submit"
@@ -386,9 +394,18 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
 
     // Los totales los calcula la API, para que coincidan con el pedido
     let quoteRequest = 0;
+    let quoteReady = false;
+    const quoteError = byId('checkout-quote-error');
     const updateTotals = async () => {
-      if (!items.length) return;
+      if (!items.length) {
+        quoteReady = false;
+        updateSubmitButton();
+        return;
+      }
       const current = ++quoteRequest;
+      quoteReady = false;
+      quoteError.classList.add('hidden');
+      updateSubmitButton();
       try {
         const q = await api('/quote', { items, shipping_method: shippingMethod(), payment_method: paymentMethod() });
         if (current !== quoteRequest) return;
@@ -398,13 +415,18 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
         byId('discount-row').classList.toggle('hidden', !q.transfer_discount);
         byId('discount-row').classList.toggle('flex', !!q.transfer_discount);
         byId('checkout-total').textContent = money(q.total);
+        quoteReady = true;
+        updateSubmitButton();
       } catch (error) {
-        console.error(error);
+        if (current !== quoteRequest) return;
+        console.error('No se pudo calcular la cotización del pedido.', error);
+        quoteError.classList.remove('hidden');
+        updateSubmitButton();
       }
     };
 
     const updateSubmitButton = () => {
-      submitBtn.disabled = !(items.length && form.checkValidity());
+      submitBtn.disabled = !(items.length && quoteReady && form.checkValidity());
     };
     if (!items.length) submitBtn.textContent = 'Tu carrito está vacío';
 
@@ -415,11 +437,16 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
       const name = (e.target as HTMLInputElement).name;
       if (name === 'province' || name === 'payment_method') updateTotals();
     });
+    byId('retry-quote').addEventListener('click', updateTotals);
     updateSubmitButton();
     updateTotals();
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!quoteReady) {
+        quoteError.classList.remove('hidden');
+        return;
+      }
       const data = new FormData(form);
       const text = (name: string) => String(data.get(name) || '');
 

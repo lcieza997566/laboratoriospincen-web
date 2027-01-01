@@ -13,7 +13,7 @@ const t = {
     tel: '+54 9 11 7110-2222',
     email: 'info@laboratoriospincen.com.ar',
     whatsapp: 'WhatsApp',
-    copyright: '© 2026 Laboratorios Pincen S.A.',
+    copyright: `© ${new Date().getFullYear()} Laboratorios Pincen S.A.`,
     derechos: 'Todos los derechos reservados.',
     tiendalink: 'Tienda en línea',
     tiendaurl: '/ventas/',
@@ -33,7 +33,7 @@ const t = {
     tel: '+54 9 11 7110-2222',
     email: 'info@laboratoriospincen.com.ar',
     whatsapp: 'WhatsApp',
-    copyright: '© 2026 Laboratorios Pincen S.A.',
+    copyright: `© ${new Date().getFullYear()} Laboratorios Pincen S.A.`,
     direitos: 'Todos os direitos reservados.',
     tiendalink: 'Loja online',
     tiendaurl: '/ventas/',
@@ -50,8 +50,6 @@ const t = {
 }[locale];
 
 const footerLinks = [
-  { href: `https://wa.me/${t.tel.replace(/\D/g, '')}`, label: t.whatsapp, external: true },
-  { href: `mailto:${t.email}`, label: t.email },
   { href: t.privacidadurl, label: t.privacidad, external: true },
   { href: t.terminosurl, label: t.terminos },
   { href: t.cookiesurl, label: t.cookies },
@@ -65,7 +63,7 @@ const socials = [
 
 <footer class="border-t border-navy-800/50 bg-navy-950 text-surface-50" role="contentinfo">
   <div class="container-custom section">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10 mb-12">
       <!-- Company -->
       <div class="col-span-1 md:col-span-2">
         <div class="flex items-center gap-2 mb-4">

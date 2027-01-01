@@ -4,8 +4,6 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 
 const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
-const base = locale === 'pt' ? '/pt' : '';
-
 const t = {
   es: {
     title: 'Facilities — Instalaciones Industriales',
@@ -77,7 +75,12 @@ const heroImage = '/images/plataforma_reactores.png';
             {t.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-6">
-            <a href={`${base}/sobre-nosotros/`} class="w-full sm:w-auto btn btn-lg btn-primary">
+            <a
+              href="https://wa.me/5491171102222?text=Hola%2C%20quisiera%20solicitar%20una%20visita%20a%20la%20planta%20de%20Ranelagh."
+              class="w-full sm:w-auto btn btn-lg btn-primary"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {t.btnContacto} →
             </a>
           </div>
