@@ -12,5 +12,23 @@
       "PUBLIC_COMPANY_NAME": "Laboratorios Pincen S.A.",
       "PUBLIC_COMPANY_CUIT": "30-70923985-2"
     }
-  }
+  },
+  "routes": [
+    {
+      "src": "/images/(.*)",
+      "dest": "/apps/web/dist/images/$1"
+    },
+    {
+      "src": "/assets/(.*)",
+      "dest": "/apps/web/dist/assets/$1"
+    },
+    {
+      "src": "/favicon.ico",
+      "dest": "/apps/web/dist/favicon.ico"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/apps/web/dist/index.html"
+    }
+  ]
 }
