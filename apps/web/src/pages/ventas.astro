@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import { SITE_URL } from '@/lib/site';
 import ProductCard from '@/components/ProductCard.astro';
 
 const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
@@ -74,7 +75,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Store',
   'name': 'Laboratorios Pincen S.A. — Tienda',
-  'url': 'https://diptokill-bt.com.ar/ventas/',
+  'url': `${SITE_URL}/ventas/`,
   'address': {
     '@type': 'PostalAddress',
     'streetAddress': 'Calle 43 Nº 2843 esq. 129A',

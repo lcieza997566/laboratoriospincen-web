@@ -3,7 +3,7 @@
  * Usa la variable de entorno PUBLIC_API_URL configurada en Vercel
  */
 
-const API_BASE_URL = import.meta.env.PUBLIC_API_URL || 'https://institucional.laboratoriospincen.com.ar/api';
+const API_BASE_URL = import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-production.up.railway.app/v1';
 const APP_API_KEY = import.meta.env.PUBLIC_APP_API_KEY || '';
 
 export interface ApiClientOptions {

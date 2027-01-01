@@ -7,6 +7,7 @@
   "trailingSlash": true,
   "build": {
     "env": {
+      "PUBLIC_SITE_URL": "https://institucional.laboratoriospincen.com.ar",
       "PUBLIC_API_URL": "https://diptokill-api-production.up.railway.app/v1",
       "PUBLIC_WHATSAPP_NUMBER": "5491171102222",
       "PUBLIC_COMPANY_NAME": "Laboratorios Pincen S.A.",

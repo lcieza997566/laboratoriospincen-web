@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import { SITE_URL } from '@/lib/site';
 
 const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
 
@@ -94,7 +95,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   'name': 'Checkout — DiptoKill-BT®',
-  'url': 'https://diptokill-bt.com.ar/checkout/',
+  'url': `${SITE_URL}/checkout/`,
 };
 
 const provinces = [
@@ -104,7 +105,7 @@ const provinces = [
 ];
 
 // Las páginas legales las publica la API
-const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '');
+const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-production.up.railway.app/v1').replace(/\/v1\/?$/, '');
 ---
 
 <BaseLayout
@@ -336,7 +337,7 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
   <Footer locale={locale} />
 
   <script>
-    const API_URL = import.meta.env.PUBLIC_API_URL || '';
+    const API_URL = import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-production.up.railway.app/v1';
     const API_KEY = import.meta.env.PUBLIC_APP_API_KEY || '';
 
     type CartItem = { id: string; name: string; price: number; quantity: number };

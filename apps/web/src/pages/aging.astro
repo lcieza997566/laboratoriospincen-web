@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import { SITE_URL } from '@/lib/site';
 
 const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
 const base = locale === 'pt' ? '/pt' : '';
@@ -43,7 +44,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   'name': 'Laboratorios Pincen S.A.',
-  'url': 'https://diptokill-bt.com.ar',
+  'url': SITE_URL,
   'areaServed': {
     '@type': 'Country',
     'name': 'AR',

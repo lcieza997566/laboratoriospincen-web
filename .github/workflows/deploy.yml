@@ -29,8 +29,7 @@ jobs:
       - name: Run tests
         run: |
           cd apps/api
-          pip install pytest pytest-asyncio
-          pytest tests/ -v || true
+          PYTHONPATH=. pytest tests/ -v
 
       - name: Deploy API to Mesi
         uses: burnett01/rsync-deployments@6.0.0

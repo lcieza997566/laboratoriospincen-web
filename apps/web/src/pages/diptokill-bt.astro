@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import CallToAction from '@/components/CallToAction.astro';
+import { SITE_URL } from '@/lib/site';
 
 const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
 
@@ -53,7 +54,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   'name': 'DiptoKill-BT® Gotero 30 cc',
-  'image': 'https://diptokill-bt.com.ar/images/marbete-diptokill-bt-2026.png',
+  'image': `${SITE_URL}/images/marbete-diptokill-bt-2026.png`,
   'description': t.heroSubtitle,
   'brand': {
     '@type': 'Brand',
@@ -61,7 +62,7 @@ const structuredData = {
   },
   'offers': {
     '@type': 'Offer',
-    'url': 'https://diptokill-bt.com.ar/ventas/',
+    'url': `${SITE_URL}/ventas/`,
     'priceCurrency': 'ARS',
     'availability': 'https://schema.org/InStock',
     'seller': {
@@ -71,7 +72,7 @@ const structuredData = {
   },
   'mainEntityOfPage': {
     '@type': 'WebPage',
-    '@id': `https://diptokill-bt.com.ar/${locale}/diptokill-bt/`,
+    '@id': new URL(Astro.url.pathname, SITE_URL).href,
   },
 };
 

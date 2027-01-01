@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import preact from '@astrojs/preact';
 
 export default defineConfig({
-  site: 'https://diptokill-bt.com.ar',
+  site: process.env.PUBLIC_SITE_URL || 'https://institucional.laboratoriospincen.com.ar',
   base: '/',
   output: 'static',
   trailingSlash: 'always',

@@ -20,7 +20,7 @@ La API de FastAPI se desplega por separado del frontend. Esto permite usar Pytho
 | Variable | Valor |
 |----------|-------|
 | `DATABASE_URL` | (de la base de datos PostgreSQL) |
-| `APP_API_KEY` | `e4a6868bd5bebf4fdfec501058b645162c7b840a6d7b3a5d9fafbddf8a3286bf` |
+| `APP_API_KEY` | (generá una clave nueva; no publiques su valor en Git) |
 | `ADMIN_API_KEY` | (generá una clave aleatoria con `openssl rand -hex 32`) |
 | `MP_ACCESS_TOKEN` | (tu token de Mercado Pago) |
 | `MP_WEBHOOK_SECRET` | (tu webhook secret de MP) |
@@ -28,7 +28,8 @@ La API de FastAPI se desplega por separado del frontend. Esto permite usar Pytho
 | `COMPANY_NAME` | `Laboratorios Pincen S.A.` |
 | `COMPANY_CUIT` | `30-70923985-2` |
 | `PAYMENT_ALIAS` | (tu alias de Mercado Pago) |
-| `PUBLIC_BASE_URL` | `https://tu-api.up.railway.app` |
+| `PUBLIC_BASE_URL` | `https://institucional.laboratoriospincen.com.ar` |
+| `API_BASE_URL` | `https://tu-api.up.railway.app` |
 
 6. Click en **Deploy**
 
@@ -64,20 +65,14 @@ La API de FastAPI se desplega por separado del frontend. Esto permite usar Pytho
 | Método | Endpoint | Descripción | Auth |
 |--------|----------|-------------|------|
 | GET | `/health` | Estado de la API | No |
-| GET | `/api/health` | Estado de la API (alias) | No |
 | GET | `/v1/catalog` | Catálogo de productos | X-API-Key |
-| GET | `/api/v1/catalog` | Catálogo (alias) | X-API-Key |
 | POST | `/v1/quote` | Cotizar carrito | X-API-Key |
-| POST | `/api/v1/quote` | Cotizar (alias) | X-API-Key |
 | POST | `/v1/orders` | Crear pedido | X-API-Key |
-| POST | `/api/v1/orders` | Crear pedido (alias) | X-API-Key |
 | GET | `/v1/orders/{code}` | Ver pedido | X-API-Key + X-Order-Token |
 | GET | `/v1/privacy` | Política de privacidad | No |
-| GET | `/api/v1/privacy` | Privacidad (alias) | No |
 | GET | `/privacidad` | Página HTML privacidad | No |
 | GET | `/eliminar-datos` | Página HTML eliminación datos | No |
 | GET | `/admin/orders` | Listar pedidos | X-Admin-Key |
-| GET | `/api/admin/orders` | Listar pedidos (alias) | X-Admin-Key |
 
 ---
 
@@ -91,8 +86,8 @@ curl https://tu-api.up.railway.app/health
 curl -H "X-API-Key: TU_API_KEY" \
   https://tu-api.up.railway.app/v1/catalog
 
-# Desde el frontend (Vercel)
-curl https://institucional.laboratoriospincen.com.ar/api/health
+# Webhook configurado en Mercado Pago:
+# https://tu-api.up.railway.app/webhooks/mercadopago
 ```
 
 ---
@@ -103,5 +98,5 @@ curl https://institucional.laboratoriospincen.com.ar/api/health
 |----------|----------|
 | 404 en `/health` | Verificá que el `Dockerfile` y `Procfile` estén en la carpeta `api/` |
 | Error de base de datos | Verificá que `DATABASE_URL` esté configurado correctamente |
-| CORS error | La API ya incluye CORS para los dominios de Vercel |
-| Webhook de MP no recibe | Configurá en Mercado Pago el webhook URL: `https://tu-api.up.railway.app/api/mercadopago` |
+| CORS error | Revisá la allowlist de orígenes en `apps/api/app/main.py` |
+| Webhook de MP no recibe | Configurá en Mercado Pago `https://tu-api.up.railway.app/webhooks/mercadopago` y verificá `MP_WEBHOOK_SECRET` |

@@ -17,6 +17,8 @@ class MercadoPagoError(Exception):
 class MercadoPagoClient:
     def __init__(self, s: Settings):
         self.access_token = s.mp_access_token
+        self.public_base_url = s.public_base_url.rstrip("/")
+        self.api_base_url = s.api_base_url.rstrip("/")
         self.base_url = "https://api.mercadopago.com"
 
     def _headers(self) -> dict[str, str]:
@@ -44,11 +46,11 @@ class MercadoPagoClient:
         payload = {
             "items": items,
             "external_reference": order.code,
-            "notification_url": f"{s.public_base_url}/webhooks/mercadopago",
+            "notification_url": f"{self.api_base_url}/webhooks/mercadopago",
             "back_urls": {
-                "success": f"{s.public_base_url}/pago/exito?pedido={order.code}",
-                "pending": f"{s.public_base_url}/pago/pendiente?pedido={order.code}",
-                "failure": f"{s.public_base_url}/pago/error?pedido={order.code}",
+                "success": f"{self.public_base_url}/pago/exito?pedido={order.code}",
+                "pending": f"{self.public_base_url}/pago/pendiente?pedido={order.code}",
+                "failure": f"{self.public_base_url}/pago/error?pedido={order.code}",
             },
             "auto_return": "approved",
             "statement_descriptor": "DIPTOKILLBT",

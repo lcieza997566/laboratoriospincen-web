@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { SITE_URL } from '@/lib/site';
 interface Props {
   title: string;
   description: string;
@@ -22,7 +23,7 @@ const {
   structuredData,
 } = Astro.props;
 
-const siteUrl = 'https://diptokill-bt.com.ar';
+const siteUrl = SITE_URL;
 const pageUrl = canonical || new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = new URL(image, siteUrl).href;
 
@@ -84,39 +85,40 @@ const whatsappNumber = '5491171102222';
     )}
 
     <!-- Organization Schema (always present) -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Laboratorios Pincen S.A.",
-        "legalName": "Laboratorios Pincen S.A.",
-        "url": "https://diptokill-bt.com.ar",
-        "logo": "https://diptokill-bt.com.ar/images/logo.svg",
-        "sameAs": [
-          "https://www.linkedin.com/company/laboratorios-pincen",
-          "https://www.instagram.com/laboratoriospincen",
-          "https://www.facebook.com/laboratoriospincen",
-          "https://www.youtube.com/@laboratoriospincen"
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'Laboratorios Pincen S.A.',
+        legalName: 'Laboratorios Pincen S.A.',
+        url: siteUrl,
+        logo: `${siteUrl}/images/logo.svg`,
+        sameAs: [
+          'https://www.linkedin.com/company/laboratorios-pincen',
+          'https://www.instagram.com/laboratoriospincen',
+          'https://www.facebook.com/laboratoriospincen',
+          'https://www.youtube.com/@laboratoriospincen',
         ],
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Calle 43 Nº 2843 esq. 129A",
-          "addressLocality": "Ranelagh",
-          "addressRegion": "Buenos Aires",
-          "postalCode": "B1886BXE",
-          "addressCountry": "AR"
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Calle 43 Nº 2843 esq. 129A',
+          addressLocality: 'Ranelagh',
+          addressRegion: 'Buenos Aires',
+          postalCode: 'B1886BXE',
+          addressCountry: 'AR',
         },
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "telephone": "+54-9-11-7110-2222",
-          "contactType": "customer service",
-          "availableLanguage": ["Spanish", "Portuguese"],
-          "hoursAvailable": "Mo-Fr 09:00-18:00"
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: '+54-9-11-7110-2222',
+          contactType: 'customer service',
+          availableLanguage: ['Spanish', 'Portuguese'],
+          hoursAvailable: 'Mo-Fr 09:00-18:00',
         },
-        "foundingDate": "2003",
-        "vatID": "AR-30-70923985-2"
-      }
-    </script>
+        foundingDate: '2003',
+        vatID: 'AR-30-70923985-2',
+      })}
+    />
   </head>
   <body class="min-h-screen flex flex-col">
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
