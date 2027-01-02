@@ -2,28 +2,31 @@ from __future__ import annotations
 
 import csv
 import html
+import hmac
 import io
 import json
 import secrets
+from datetime import datetime
+from time import monotonic
 from _thread import LockType
 from contextlib import asynccontextmanager, contextmanager
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from . import catalog, mercadopago as mp, notify, orders
+from . import catalog, dashboard_auth, mercadopago as mp, notify, orders
 from .arbovirus import ArbovirusService
 from .db import make_engine, make_session_factory
-from .models import ORDER_STATUSES, Base, Event, Order
+from .models import ORDER_STATUSES, Base, Event, InventoryItem, Order
 from .settings import ENV_PATH, Settings
 from .validation import PROVINCES
 
@@ -84,6 +87,33 @@ def require_admin(x_admin_key: str = Header(default=""), s: Settings = Depends(g
         raise HTTPException(401, "No autorizado.")
 
 
+def require_dashboard_session(request: Request, s: Settings = Depends(get_settings)) -> None:
+    token = request.cookies.get(dashboard_auth.SESSION_COOKIE, "")
+    if not dashboard_auth.verify_session_token(s, token):
+        raise HTTPException(401, "La sesión del tablero venció o no es válida.")
+
+
+_dashboard_login_lock = Lock()
+_dashboard_login_attempts: dict[str, list[float]] = {}
+_LOGIN_WINDOW_SECONDS = 900
+_LOGIN_MAX_ATTEMPTS = 5
+
+
+def _login_attempts_for(ip: str) -> list[float]:
+    cutoff = monotonic() - _LOGIN_WINDOW_SECONDS
+    with _dashboard_login_lock:
+        recent = [attempt for attempt in _dashboard_login_attempts.get(ip, []) if attempt > cutoff]
+        _dashboard_login_attempts[ip] = recent
+        return recent
+
+
+def _record_login_failure(ip: str) -> int:
+    with _dashboard_login_lock:
+        attempts = _dashboard_login_attempts.setdefault(ip, [])
+        attempts.append(monotonic())
+        return len(attempts)
+
+
 def _status(s: Settings) -> dict:
     return {
         "env_file_found": ENV_PATH.exists(),
@@ -94,22 +124,39 @@ def _status(s: Settings) -> dict:
         "mercadopago_webhook_secret_set": bool(s.mp_webhook_secret),
         "public_base_url_https": s.public_base_url.startswith("https://"),
         "email_notifications": notify.configured(s),
+        "dashboard_auth_configured": dashboard_auth.configured(s),
+        "store_sales_enabled": s.store_sales_enabled,
     }
+
+
+def _migrate_sqlite(engine) -> None:
+    if engine.dialect.name != "sqlite":
+        return
+    with engine.begin() as connection:
+        columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(orders)")}
+        if "stock_reserved" not in columns:
+            connection.execute(text("ALTER TABLE orders ADD COLUMN stock_reserved BOOLEAN NOT NULL DEFAULT 0"))
+        if "stock_managed" not in columns:
+            connection.execute(text("ALTER TABLE orders ADD COLUMN stock_managed BOOLEAN NOT NULL DEFAULT 0"))
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     s = get_settings()
-    _session_factory()
-    # Crear tablas si no existen (para desarrollo; en producción usar Alembic)
-    engine = make_engine(s.database_url)
+    factory = _session_factory()
+    engine = factory.kw["bind"]
     Base.metadata.create_all(engine)
+    _migrate_sqlite(engine)
+    with factory() as db:
+        orders.initialize_inventory(db)
     st = _status(s)
     print(f"[DiptoKill] .env: {ENV_PATH} -> {'encontrado' if st['env_file_found'] else 'NO ENCONTRADO (se usan valores por defecto)'}")
     ok = lambda v, no="FALTA": "OK" if v else no  # noqa: E731
     print(f"[DiptoKill] APP_API_KEY: {ok(st['app_api_key_set'], 'FALTA (API deshabilitada)')} | ADMIN_API_KEY: {ok(st['admin_api_key_set'], 'FALTA (panel deshabilitado)')}")
     print(f"[DiptoKill] Mercado Pago -> MP_ACCESS_TOKEN: {ok(st['mercadopago_token_set'])} | MP_WEBHOOK_SECRET: {ok(st['mercadopago_webhook_secret_set'], 'FALTA (webhook deshabilitado)')} | PUBLIC_BASE_URL https: {ok(st['public_base_url_https'])}")
     print(f"[DiptoKill] Aviso por email de pedidos: {ok(st['email_notifications'], 'no configurado')}")
+    print(f"[DiptoKill] Tablero interno: {ok(st['dashboard_auth_configured'], 'no configurado')}")
+    print(f"[DiptoKill] Ventas: {'habilitadas' if st['store_sales_enabled'] else 'deshabilitadas hasta aprobación'}")
     yield
 
 
@@ -121,6 +168,7 @@ app.add_middleware(
     allow_origins=[
         "https://laboratoriospincen.vercel.app",
         "https://diptokill-tienda.vercel.app",
+        "https://diptokill-tienda-git-lcieza997566-b226bc-laboratorios-pincen-sa.vercel.app",
         "https://institucional.laboratoriospincen.com.ar",
         "https://www.laboratoriospincen.com.ar",
         "https://diptokill-bt.com.ar",
@@ -128,7 +176,7 @@ app.add_middleware(
         "http://localhost:4321",
         "http://localhost:3000",
     ],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Content-Type", "X-API-Key", "X-Order-Token"],
 )
 
@@ -140,44 +188,52 @@ def health(s: Settings = Depends(get_settings)):
 
 
 @app.get("/v1/catalog")
-def get_catalog(_: None = Depends(require_app_key)):
+def get_catalog(db: Session = Depends(get_db), _: None = Depends(require_app_key)):
     cat = catalog.load_catalog()
+    stock = orders.stock_snapshot(db)
+    products = [{**product, "stock": stock.get(product["id"], int(product.get("stock", 0)))} for product in cat["products"]]
     return {
         "show_list_price": cat["show_list_price"],
-        "free_shipping_over": cat["free_shipping_over"],
-        "shipping": cat["shipping"],
-        "transfer_discount_pct": cat["transfer_discount_pct"],
-        "products": cat["products"],
+        "volume_discounts": cat["volume_discounts"],
+        "shipping_methods": cat["shipping_methods"],
+        "products": products,
         "provinces": PROVINCES,
     }
 
 
 class Item(BaseModel):
     product_id: str
-    quantity: int = Field(ge=1, le=50)
+    quantity: int = Field(ge=1, le=5000)
 
 
 class QuoteIn(BaseModel):
-    items: list[Item]
-    shipping_method: str = "caba_gba"
-    payment_method: str = "transferencia"
+    items: list[Item] = Field(min_length=1)
+    shipping_method: Literal["caba_gba", "interior"] = "caba_gba"
+    payment_method: Literal["transferencia", "mercadopago"] = "transferencia"
 
 
 @app.post("/v1/quote")
-def post_quote(body: QuoteIn, _: None = Depends(require_app_key)):
+def post_quote(body: QuoteIn, db: Session = Depends(get_db), _: None = Depends(require_app_key)):
     try:
-        q = catalog.quote([i.model_dump() for i in body.items], body.shipping_method, body.payment_method)
+        q = catalog.quote(
+            [i.model_dump() for i in body.items],
+            body.shipping_method,
+            body.payment_method,
+            orders.stock_snapshot(db),
+        )
     except catalog.QuoteError as exc:
         raise HTTPException(422, str(exc)) from exc
     return {
         "lines": [{"product_id": l.product_id, "name": l.name, "unit_price": l.unit_price, "quantity": l.quantity, "total": l.total} for l in q.lines],
         "subtotal": q.subtotal,
         "shipping": q.shipping,
-        "transfer_discount": q.transfer_discount,
+        "discount": q.discount,
+        "discount_pct": q.discount_pct,
+        "transfer_discount": 0,
         "total": q.total,
         "free_shipping": q.free_shipping,
         "bottles": q.bottles,
-        "free_shipping_over": catalog.load_catalog()["free_shipping_over"],
+        "shipping_methods": catalog.load_catalog()["shipping_methods"],
     }
 
 
@@ -236,9 +292,9 @@ class AddressIn(BaseModel):
 class OrderIn(BaseModel):
     customer: CustomerIn
     address: AddressIn
-    items: list[Item]
-    shipping_method: str
-    payment_method: str
+    items: list[Item] = Field(min_length=1)
+    shipping_method: Literal["caba_gba", "interior"]
+    payment_method: Literal["transferencia", "mercadopago"]
     notes: str = ""
     privacy_accepted: bool = False
     reminders_opt_in: bool = False
@@ -257,7 +313,8 @@ def _order_out(order: Order, s: Settings, token: str | None = None) -> dict:
         "total": order.total,
         "subtotal": order.subtotal,
         "shipping": order.shipping,
-        "transfer_discount": order.transfer_discount,
+        "discount": order.discount,
+        "transfer_discount": order.discount,
         "payment_method": order.payment_method,
         "items": [{"name": i.name, "quantity": i.quantity, "unit_price": i.unit_price} for i in order.items],
         "tracking_code": order.tracking_code,
@@ -320,9 +377,28 @@ def _ensure_checkout(db: Session, order: Order, client) -> str | None:
         return order.mp_init_point or None
 
 
+def _send_order_notification(db: Session, s: Settings, order: Order, subject: str) -> None:
+    try:
+        notify.send_order_email(s, order, subject)
+    except notify.NotificationError as exc:
+        print(f"[DiptoKill] No se pudo notificar el pedido {order.code}: {exc}")
+        db.add(
+            Event(
+                anon_id="server",
+                name="order_notification_failed",
+                props=json.dumps({"order_code": order.code, "subject": subject}),
+            )
+        )
+        db.commit()
+
+
 @app.post("/v1/orders", status_code=201)
 def post_order(body: OrderIn, db: Session = Depends(get_db), s: Settings = Depends(get_settings), _: None = Depends(require_app_key),
                client=Depends(get_mp_client)):
+    if not s.store_sales_enabled:
+        raise HTTPException(503, "La tienda todavía no está habilitada para recibir ventas.")
+    if not notify.configured(s):
+        raise HTTPException(503, "La tienda no puede recibir pedidos hasta configurar las notificaciones por email.")
     try:
         order, token = orders.create_order(db, s, body.model_dump())
     except orders.OrderError as exc:
@@ -330,7 +406,7 @@ def post_order(body: OrderIn, db: Session = Depends(get_db), s: Settings = Depen
     db.add(Event(anon_id="server", name="order_created", props=json.dumps({"bottles": order.bottles, "total": order.total, "province": order.province})))
     db.commit()
     _ensure_checkout(db, order, client)
-    notify.send_order_email(s, order, "Pedido nuevo")
+    _send_order_notification(db, s, order, "Pedido nuevo")
     return _order_out(order, s, token)
 
 
@@ -410,7 +486,7 @@ async def mercadopago_webhook(request: Request, db: Session = Depends(get_db), s
     result = mp.apply_payment(order, payment)
     db.commit()
     if result == "pagado" and not was_paid:
-        notify.send_order_email(s, order, "PAGO CONFIRMADO")
+        _send_order_notification(db, s, order, "PAGO CONFIRMADO")
     return {"result": result}
 
 
@@ -463,7 +539,10 @@ def admin_set_status(code: str, body: StatusIn, db: Session = Depends(get_db), _
     order = db.scalar(select(Order).where(Order.code == code.upper()))
     if order is None:
         raise HTTPException(404, "Pedido no encontrado.")
-    order.status = body.status
+    try:
+        orders.update_order_status(db, order, body.status)
+    except orders.OrderError as exc:
+        raise HTTPException(409, exc.errors) from exc
     if body.tracking_code is not None:
         order.tracking_code = body.tracking_code.strip()[:40]
     db.commit()
@@ -500,3 +579,219 @@ def admin_funnel(db: Session = Depends(get_db), _: None = Depends(require_admin)
     users = {n: db.scalar(select(func.count(func.distinct(Event.anon_id))).where(Event.name == n)) or 0 for n in stages}
     bottles = db.scalar(select(func.coalesce(func.sum(Order.bottles), 0)).where(Order.status != "cancelado")) or 0
     return {"unique_users_by_stage": users, "orders": db.scalar(select(func.count(Order.id))) or 0, "bottles_sold": int(bottles)}
+
+
+@app.get("/admin", response_class=HTMLResponse, include_in_schema=False)
+def dashboard_page():
+    path = SITE_DIR / "admin.html"
+    if not path.is_file():
+        raise HTTPException(404, "Tablero no encontrado.")
+    return HTMLResponse(path.read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
+
+
+class DashboardLoginIn(BaseModel):
+    username: str = Field(min_length=1, max_length=255)
+    password: str = Field(min_length=1, max_length=1024)
+
+
+class InventoryUpdateIn(BaseModel):
+    quantity: int = Field(ge=0, le=1000000)
+
+
+@app.get("/dashboard/session")
+def dashboard_session(request: Request, s: Settings = Depends(get_settings)):
+    return {
+        "authenticated": dashboard_auth.verify_session_token(
+            s, request.cookies.get(dashboard_auth.SESSION_COOKIE, "")
+        ),
+        "configured": dashboard_auth.configured(s),
+    }
+
+
+@app.post("/dashboard/login")
+def dashboard_login(body: DashboardLoginIn, request: Request, response: Response, s: Settings = Depends(get_settings)):
+    if not dashboard_auth.configured(s):
+        raise HTTPException(503, "El acceso al tablero aún no está configurado.")
+    ip = request.client.host if request.client else "unknown"
+    if len(_login_attempts_for(ip)) >= _LOGIN_MAX_ATTEMPTS:
+        raise HTTPException(429, "Demasiados intentos. Probá nuevamente en 15 minutos.")
+    if not (
+        hmac.compare_digest(body.username.encode("utf-8"), s.dashboard_username.encode("utf-8"))
+        and hmac.compare_digest(body.password.encode("utf-8"), s.dashboard_password.encode("utf-8"))
+    ):
+        if _record_login_failure(ip) >= _LOGIN_MAX_ATTEMPTS:
+            raise HTTPException(429, "Demasiados intentos. Probá nuevamente en 15 minutos.")
+        raise HTTPException(401, "Usuario o clave incorrectos.")
+    with _dashboard_login_lock:
+        _dashboard_login_attempts.pop(ip, None)
+    response.set_cookie(
+        dashboard_auth.SESSION_COOKIE,
+        dashboard_auth.create_session_token(s),
+        max_age=dashboard_auth.SESSION_MAX_AGE,
+        httponly=True,
+        secure=request.url.scheme == "https",
+        samesite="strict",
+        path="/dashboard",
+    )
+    return {"authenticated": True}
+
+
+@app.post("/dashboard/logout", status_code=204)
+def dashboard_logout(response: Response):
+    response.delete_cookie(dashboard_auth.SESSION_COOKIE, path="/dashboard")
+
+
+@app.get("/dashboard/overview")
+def dashboard_overview(
+    db: Session = Depends(get_db),
+    s: Settings = Depends(get_settings),
+    _: None = Depends(require_dashboard_session),
+):
+    completed = Order.paid_at.is_not(None)
+    active_completed = completed & Order.status.not_in(["cancelado", "anulado"])
+    paid_revenue = int(db.scalar(select(func.coalesce(func.sum(Order.total), 0)).where(active_completed)) or 0)
+    paid_orders = int(db.scalar(select(func.count(Order.id)).where(active_completed)) or 0)
+    paid_bottles = int(db.scalar(select(func.coalesce(func.sum(Order.bottles), 0)).where(active_completed)) or 0)
+    pending_orders = int(
+        db.scalar(select(func.count(Order.id)).where(Order.status.in_(["nuevo", "pago_pendiente"]))) or 0
+    )
+    products = {product["id"]: product["name"] for product in catalog.load_catalog()["products"]}
+    inventory = [
+        {
+            "product_id": item.product_id,
+            "name": products.get(item.product_id, item.product_id),
+            "quantity": item.quantity,
+            "updated_at": item.updated_at.isoformat(),
+        }
+        for item in db.scalars(select(InventoryItem).order_by(InventoryItem.product_id))
+    ]
+    latest_orders = []
+    for order in db.scalars(select(Order).order_by(Order.created_at.desc()).limit(100)):
+        latest_orders.append(
+            {
+                "code": order.code,
+                "created_at": order.created_at.isoformat(),
+                "status": order.status,
+                "customer": f"{order.first_names} {order.last_names}".strip(),
+                "email": order.email,
+                "phone": order.phone,
+                "address": f"{order.street}, {order.city}, {order.province} ({order.postal_code})",
+                "payment_method": order.payment_method,
+                "items": [{"name": item.name, "quantity": item.quantity} for item in order.items],
+                "subtotal": order.subtotal,
+                "discount": order.discount,
+                "shipping": order.shipping,
+                "total": order.total,
+                "paid_at": order.paid_at.isoformat() if order.paid_at else None,
+                "tracking_code": order.tracking_code,
+                "anonymized": order.anonymized,
+            }
+        )
+    notification_failures = []
+    for event in db.scalars(
+        select(Event)
+        .where(Event.name == "order_notification_failed")
+        .order_by(Event.created_at.desc())
+        .limit(50)
+    ):
+        props = json.loads(event.props or "{}")
+        notification_failures.append(
+            {"order_code": props.get("order_code", ""), "subject": props.get("subject", ""), "created_at": event.created_at.isoformat()}
+        )
+    return {
+        "metrics": {
+            "paid_orders": paid_orders,
+            "paid_revenue": paid_revenue,
+            "paid_bottles": paid_bottles,
+            "pending_orders": pending_orders,
+        },
+        "inventory": inventory,
+        "orders": latest_orders,
+        "notification_failures": notification_failures,
+        "email_notifications_configured": notify.configured(s),
+    }
+
+
+@app.post("/dashboard/orders/{code}/status")
+def dashboard_update_order(
+    code: str,
+    body: StatusIn,
+    db: Session = Depends(get_db),
+    _: None = Depends(require_dashboard_session),
+):
+    if body.status not in ORDER_STATUSES:
+        raise HTTPException(422, f"Estado inválido. Opciones: {', '.join(ORDER_STATUSES)}")
+    order = db.scalar(select(Order).where(Order.code == code.upper()))
+    if order is None:
+        raise HTTPException(404, "Pedido no encontrado.")
+    try:
+        orders.update_order_status(db, order, body.status)
+    except orders.OrderError as exc:
+        raise HTTPException(409, exc.errors) from exc
+    if body.tracking_code is not None:
+        order.tracking_code = body.tracking_code.strip()[:40]
+    db.commit()
+    return {"code": order.code, "status": order.status, "tracking_code": order.tracking_code}
+
+
+@app.post("/dashboard/orders/{code}/notify")
+def dashboard_retry_order_notification(
+    code: str,
+    db: Session = Depends(get_db),
+    s: Settings = Depends(get_settings),
+    _: None = Depends(require_dashboard_session),
+):
+    order = db.scalar(select(Order).where(Order.code == code.upper()))
+    if order is None:
+        raise HTTPException(404, "Pedido no encontrado.")
+    if order.anonymized:
+        raise HTTPException(409, "El pedido fue anonimizado y no puede reenviarse.")
+    try:
+        notify.send_order_email(s, order, "Reenvío de aviso")
+    except notify.NotificationError as exc:
+        db.add(
+            Event(
+                anon_id="server",
+                name="order_notification_failed",
+                props=json.dumps({"order_code": order.code, "subject": "Reenvío de aviso"}),
+            )
+        )
+        db.commit()
+        raise HTTPException(503, str(exc)) from exc
+    for event in db.scalars(select(Event).where(Event.name == "order_notification_failed")):
+        if json.loads(event.props or "{}").get("order_code") == order.code:
+            event.name = "order_notification_recovered"
+    db.add(
+        Event(
+            anon_id="server",
+            name="order_notification_retried",
+            props=json.dumps({"order_code": order.code}),
+        )
+    )
+    db.commit()
+    return {"sent": True, "order_code": order.code}
+
+
+@app.patch("/dashboard/inventory/{product_id}")
+def dashboard_update_inventory(
+    product_id: str,
+    body: InventoryUpdateIn,
+    db: Session = Depends(get_db),
+    _: None = Depends(require_dashboard_session),
+):
+    item = db.get(InventoryItem, product_id)
+    if item is None:
+        raise HTTPException(404, "Producto no encontrado en inventario.")
+    item.quantity = body.quantity
+    item.updated_at = datetime.utcnow()
+    db.commit()
+    return {"product_id": item.product_id, "quantity": item.quantity}
+
+
+@app.post("/dashboard/email-test")
+def dashboard_email_test(s: Settings = Depends(get_settings), _: None = Depends(require_dashboard_session)):
+    try:
+        notify.send_test_email(s)
+    except notify.NotificationError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    return {"sent": True, "recipient": s.order_notification_email}

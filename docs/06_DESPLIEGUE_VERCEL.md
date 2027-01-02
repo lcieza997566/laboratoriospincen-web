@@ -2,13 +2,13 @@
 
 ## Arquitectura actual
 
-Vercel publica solo el sitio estático. La API y PostgreSQL se ejecutan en Railway:
+Vercel publica solo el sitio estático. La API y el archivo SQLite persistente se ejecutan en Railway:
 
 | Componente | Dónde se hostea | Tecnología |
 |------------|-----------------|------------|
 | Frontend institucional | Vercel Static | Astro (SSG) |
 | API | Railway | FastAPI |
-| Base de datos | Railway | PostgreSQL |
+| Base de datos | Railway Volume | SQLite |
 | DNS | Mesi | CNAME a Vercel |
 
 ## Paso 1: Crear el proyecto en Vercel

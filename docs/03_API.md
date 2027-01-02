@@ -1,6 +1,6 @@
 # Referencia de la API — DiptoKill Backend
 
-Base URL: `https://diptokill-bt.com.ar/api`
+Base URL: `https://diptokill-api-production.up.railway.app`
 
 ## Autenticación
 
@@ -31,7 +31,9 @@ Respuesta:
   "mercadopago_token_set": true,
   "mercadopago_webhook_secret_set": true,
   "public_base_url_https": true,
-  "email_notifications": false
+  "email_notifications": false,
+  "dashboard_auth_configured": false,
+  "store_sales_enabled": false
 }
 ```
 
@@ -39,23 +41,28 @@ Respuesta:
 
 **`GET /v1/catalog`** (requiere `X-API-Key`)
 
-Devuelve el catálogo de productos, provincias argentinas y configuración de envío.
+Devuelve productos, stock actual, precios por medio de pago, descuentos por cantidad, zonas y provincias.
 
 Respuesta:
 ```json
 {
   "show_list_price": true,
-  "free_shipping_over": 15000,
-  "shipping": 2500,
-  "transfer_discount_pct": 10,
+  "volume_discounts": [
+    {"min_quantity": 10, "percent": 20},
+    {"min_quantity": 100, "percent": 30}
+  ],
+  "shipping_methods": {
+    "caba_gba": {"name": "Envío AMBA", "cost": 8000},
+    "interior": {"name": "Envío al resto del país", "cost": 15000}
+  },
   "products": [
     {
       "id": "diptokill-bt-30cc",
       "name": "DiptoKill-Bt® Gotero 30 cc",
-      "price": 8500,
-      "list_price": 9500,
+      "transfer_price": 8500,
+      "mercadopago_price": 9500,
       "category": "biolarvicidas",
-      "stock": 500,
+      "stock": 5000,
       "active": true
     }
   ],
@@ -85,12 +92,16 @@ Respuesta:
     {"product_id": "diptokill-bt-30cc", "name": "DiptoKill-Bt® Gotero 30 cc", "unit_price": 8500, "quantity": 2, "total": 17000}
   ],
   "subtotal": 17000,
-  "shipping": 0,
-  "transfer_discount": 1700,
-  "total": 15300,
-  "free_shipping": true,
+  "shipping": 8000,
+  "discount": 0,
+  "discount_pct": 0,
+  "total": 25000,
+  "free_shipping": false,
   "bottles": 2,
-  "free_shipping_over": 15000
+  "shipping_methods": {
+    "caba_gba": {"name": "Envío AMBA", "cost": 8000},
+    "interior": {"name": "Envío al resto del país", "cost": 15000}
+  }
 }
 ```
 
@@ -104,7 +115,6 @@ Body:
   "customer": {
     "first_names": "Juan",
     "last_names": "Pérez",
-    "age": 30,
     "email": "juan@example.com",
     "phone": "+5491122334455"
   },
@@ -129,10 +139,11 @@ Respuesta (201):
 {
   "code": "DK-A1B2C3D4",
   "status": "nuevo",
-  "total": 8500,
+  "total": 16500,
   "subtotal": 8500,
-  "shipping": 2500,
-  "transfer_discount": 850,
+  "shipping": 8000,
+  "discount": 0,
+  "transfer_discount": 0,
   "payment_method": "transferencia",
   "items": [{"name": "DiptoKill-Bt® Gotero 30 cc", "quantity": 1, "unit_price": 8500}],
   "tracking_code": null,
@@ -141,7 +152,7 @@ Respuesta (201):
     "method": "transferencia",
     "alias": "tu_alias_mercadopago",
     "holder": "Laboratorios Pincen S.A.",
-    "amount": 8500,
+    "amount": 16500,
     "reference": "DK-A1B2C3D4"
   },
   "whatsapp_url": "https://wa.me/5491171102222?text=...",

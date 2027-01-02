@@ -43,6 +43,15 @@ class Settings(BaseSettings):
     smtp_user: str = Field(default="")
     smtp_password: str = Field(default="")
     smtp_from: str = Field(default="noreply@laboratoriospincen.com.ar")
+    order_notification_email: str = Field(default="info@laboratoriospincen.com.ar")
+
+    # --- Acceso al tablero interno ---
+    dashboard_username: str = Field(default="lcieza@diptokill-bt.com.ar")
+    dashboard_password: str = Field(default="")
+    dashboard_session_secret: str = Field(default="")
+
+    # --- Estado de lanzamiento ---
+    store_sales_enabled: bool = Field(default=False)
 
 
 settings = Settings()

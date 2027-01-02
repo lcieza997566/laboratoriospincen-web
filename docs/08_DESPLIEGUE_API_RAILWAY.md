@@ -1,62 +1,23 @@
-# Despliegue de la API en Railway (o Render)
+# Despliegue de la API en Railway
 
-La API de FastAPI se desplega por separado del frontend. Esto permite usar Python nativo con PostgreSQL gestionado.
+La API activa se encuentra en `apps/api/` y usa FastAPI. El directorio raíz `api/` es una implementación anterior y no debe seleccionarse para el servicio actual. Vercel sirve el frontend por separado.
 
-## Opción A: Railway.app (recomendado)
+1. En **Project → API Service → Settings**, confirma que el servicio despliega `apps/api/` y su `Dockerfile`.
+2. En **Volumes**, abre el volumen persistente conectado a la API y copia el **Mount Path** exacto. Si no hay un volumen, agrégalo antes de continuar.
+3. En **Variables**, configura `DATABASE_URL=sqlite:////<mount-path>/diptokill.db`, reemplazando `<mount-path>` por el valor exacto. No cambies la ruta existente hasta confirmar dónde está el archivo SQLite actual; de lo contrario la API podría iniciar una base vacía.
+4. Configura las variables listadas en [apps/api/README.md](../apps/api/README.md), especialmente SMTP y las dos variables de acceso al tablero.
+5. Mantén `STORE_SALES_ENABLED=false` hasta completar validaciones y recibir aprobación explícita.
+6. Despliega y revisa `/health`. Debe informar `email_notifications: true` y `dashboard_auth_configured: true` antes de habilitar ventas.
 
-### Paso 1: Crear la base de datos
-1. Entrá a [railway.app](https://railway.app) e iniciá sesión con GitHub
-2. Click en **New Project** → **Provision PostgreSQL**
-3. Esperá a que se cree la base de datos
-4. En la pestaña **Connect**, copiá la `DATABASE_URL` (se ve como `postgresql://postgres:xxx@xxx.railway.app:5432/railway`)
+### Cómo encontrar el Mount Path
 
-### Paso 2: Desplegar la API
-1. Click en **New Project** → **Deploy from GitHub repo**
-2. Seleccioná el repositorio `lcieza997566/laboratoriospincen-web`
-3. En **Root Directory**, seleccioná `api`
-4. Railway detectará automáticamente el `Dockerfile` y el `Procfile`
-5. En **Variables de entorno**, agregá:
+En Railway: proyecto → servicio de la API → **Volumes** → selecciona el volumen conectado → copia **Mount Path**. No uses un valor supuesto como `/app/data`; confirma el que muestra Railway.
 
-| Variable | Valor |
-|----------|-------|
-| `DATABASE_URL` | (de la base de datos PostgreSQL) |
-| `APP_API_KEY` | (generá una clave nueva; no publiques su valor en Git) |
-| `ADMIN_API_KEY` | (generá una clave aleatoria con `openssl rand -hex 32`) |
-| `MP_ACCESS_TOKEN` | (tu token de Mercado Pago) |
-| `MP_WEBHOOK_SECRET` | (tu webhook secret de MP) |
-| `WHATSAPP_NUMBER` | `5491171102222` |
-| `COMPANY_NAME` | `Laboratorios Pincen S.A.` |
-| `COMPANY_CUIT` | `30-70923985-2` |
-| `PAYMENT_ALIAS` | (tu alias de Mercado Pago) |
-| `PUBLIC_BASE_URL` | `https://institucional.laboratoriospincen.com.ar` |
-| `API_BASE_URL` | `https://tu-api.up.railway.app` |
+Con un Mount Path `/app/data`, el formato de SQLite sería `sqlite:////app/data/diptokill.db`. Si Railway muestra otra ruta, reemplaza `/app/data` por esa ruta.
 
-6. Click en **Deploy**
-
-### Paso 3: Obtener la URL de la API
-7. En el dashboard de Railway, la URL de tu API será algo como: `https://diptokill-api-xxxx.up.railway.app`
-8. Copiá esta URL
-
-### Paso 4: Configurar el frontend en Vercel
-9. En Vercel: **Settings → Environment Variables**
-10. Actualizá `PUBLIC_API_URL` con la URL de Railway: `https://tu-api.up.railway.app`
-11. Click en **Save** y luego **Redeploy**
+El botón **Probar email** del tablero `/admin` valida el envío SMTP. La tienda permanecerá bloqueada hasta que se configure `STORE_SALES_ENABLED=true` durante el corte aprobado.
 
 ---
-
-## Opción B: Render.com
-
-### Paso 1: Base de datos
-1. En [render.com](https://render.com), creá una **PostgreSQL** database
-2. Copiá la `Internal Database URL`
-
-### Paso 2: Web Service
-1. Creá un **Web Service** conectando el repo `lcieza997566/laboratoriospincen-web`
-2. **Root Directory:** `api`
-3. **Runtime:** Python 3
-4. **Build Command:** `pip install -r requirements.txt`
-5. **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
-6. Agregá las mismas variables de entorno que en Railway
 
 ---
 

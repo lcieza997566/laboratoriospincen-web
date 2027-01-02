@@ -1,16 +1,17 @@
 {
   "show_list_price": true,
-  "free_shipping_over": 15000,
-  "shipping": 2500,
-  "transfer_discount_pct": 10,
+  "volume_discounts": [
+    {"min_quantity": 10, "percent": 20},
+    {"min_quantity": 100, "percent": 30}
+  ],
   "products": [
     {
       "id": "diptokill-bt-30cc",
       "name": "DiptoKill-Bt® Gotero 30 cc",
       "description": "Biolarvicida a base de Bacillus thuringiensis israelensis (B.t.i H-14) para el control efectivo de larvas de mosquito Aedes aegypti. Vector del dengue.",
       "short_description": "Gotero de 30 cc - Biolarvicida B.t.i H-14",
-      "price": 8500,
-      "list_price": 9500,
+      "transfer_price": 8500,
+      "mercadopago_price": 9500,
       "image": "/images/diptokill-bt-30cc.jpg",
       "images": [
         "/images/diptokill-bt-30cc.jpg",
@@ -21,7 +22,6 @@
       "stock": 5000,
       "active": true,
       "featured": true,
-      "requiresAgeVerification": true,
       "specifications": {
         "Composición": "Bacillus thuringiensis israelensis (B.t.i H-14) esporas y cristales proteicos",
         "Presentación": "Gotero de 30 cc",
@@ -37,18 +37,39 @@
           "type": "image"
         }
       ]
+    },
+    {
+      "id": "diptokill-bt-100cc",
+      "name": "DiptoKill-Bt® Gotero 100 cc",
+      "description": "Biolarvicida a base de Bacillus thuringiensis israelensis (B.t.i H-14) para el control efectivo de larvas de mosquito Aedes aegypti. Vector del dengue.",
+      "short_description": "Gotero de 100 cc - Biolarvicida B.t.i H-14",
+      "transfer_price": 12000,
+      "mercadopago_price": 15000,
+      "image": "",
+      "images": [],
+      "category": "biolarvicidas",
+      "tags": ["dengue", "mosquito", "larvicida", "biologico"],
+      "stock": 500,
+      "active": true,
+      "featured": false,
+      "specifications": {
+        "Composición": "Bacillus thuringiensis israelensis (B.t.i H-14) esporas y cristales proteicos",
+        "Presentación": "Gotero de 100 cc",
+        "Registro": "RNE 020046396",
+        "Dosis": "Ver marbete del producto",
+        "Acción": "Control de larvas de mosquito Aedes aegypti"
+      },
+      "documents": []
     }
   ],
   "shipping_methods": {
     "caba_gba": {
-      "name": "Envío CABA y GBA",
-      "cost": 2500,
-      "free_over": 15000
+      "name": "Envío AMBA",
+      "cost": 8000
     },
     "interior": {
-      "name": "Envío al interior del país",
-      "cost": 4500,
-      "free_over": 25000
+      "name": "Envío al resto del país",
+      "cost": 15000
     }
   }
 }

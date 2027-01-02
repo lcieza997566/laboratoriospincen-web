@@ -4,12 +4,14 @@ import hashlib
 import secrets
 from datetime import datetime
 from typing import Any
+from urllib.parse import quote
 
+from sqlalchemy import select, update
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from . import catalog
-from .db import make_session_factory, make_engine
-from .models import Base, Order, OrderItem
+from .models import InventoryItem, Order, OrderItem
 from .settings import Settings
 
 
@@ -29,6 +31,38 @@ def generate_code() -> str:
 
 def generate_token() -> str:
     return secrets.token_urlsafe(32)
+
+
+def initialize_inventory(db: Session) -> None:
+    products = catalog.load_catalog().get("products", [])
+    if db.get_bind().dialect.name == "sqlite":
+        for product in products:
+            db.execute(
+                sqlite_insert(InventoryItem)
+                .values(product_id=product["id"], quantity=int(product.get("stock", 0)))
+                .on_conflict_do_nothing(index_elements=[InventoryItem.product_id])
+            )
+    else:
+        for product in products:
+            if db.get(InventoryItem, product["id"]) is None:
+                db.add(InventoryItem(product_id=product["id"], quantity=int(product.get("stock", 0))))
+    db.commit()
+
+
+def stock_snapshot(db: Session) -> dict[str, int]:
+    return {item.product_id: item.quantity for item in db.scalars(select(InventoryItem))}
+
+
+def reserve_stock(db: Session, lines: list[catalog.Line]) -> None:
+    for line in lines:
+        result = db.execute(
+            update(InventoryItem)
+            .where(InventoryItem.product_id == line.product_id, InventoryItem.quantity >= line.quantity)
+            .values(quantity=InventoryItem.quantity - line.quantity, updated_at=datetime.utcnow())
+        )
+        if result.rowcount != 1:
+            db.rollback()
+            raise OrderError({"items": f"Stock insuficiente para {line.name}."})
 
 
 def create_order(db: Session, s: Settings, data: dict[str, Any]) -> tuple[Order, str]:
@@ -57,10 +91,16 @@ def create_order(db: Session, s: Settings, data: dict[str, Any]) -> tuple[Order,
 
     # Cotizar
     try:
-        q = catalog.quote(items, data.get("shipping_method", "caba_gba"), data.get("payment_method", "transferencia"))
+        q = catalog.quote(
+            items,
+            data.get("shipping_method", "caba_gba"),
+            data.get("payment_method", "transferencia"),
+            stock_snapshot(db),
+        )
     except catalog.QuoteError as exc:
         raise OrderError({"items": str(exc)}) from exc
 
+    reserve_stock(db, q.lines)
     code = generate_code()
     token = generate_token()
     access_token_hash = hash_token(token)
@@ -85,9 +125,11 @@ def create_order(db: Session, s: Settings, data: dict[str, Any]) -> tuple[Order,
         payment_method=data.get("payment_method", "transferencia"),
         subtotal=q.subtotal,
         shipping=q.shipping,
-        transfer_discount=q.transfer_discount,
+        discount=q.discount,
         total=q.total,
         bottles=q.bottles,
+        stock_reserved=True,
+        stock_managed=True,
         status="nuevo" if data.get("payment_method") != "mercadopago" else "pago_pendiente",
         created_at=datetime.utcnow(),
     )
@@ -108,6 +150,36 @@ def create_order(db: Session, s: Settings, data: dict[str, Any]) -> tuple[Order,
     return order, token
 
 
+def update_order_status(db: Session, order: Order, status: str) -> None:
+    cancelled = {"cancelado", "anulado"}
+    was_cancelled = order.status in cancelled
+    will_be_cancelled = status in cancelled
+
+    if order.stock_managed and order.stock_reserved and not was_cancelled and will_be_cancelled:
+        for item in order.items:
+            db.execute(
+                update(InventoryItem)
+                .where(InventoryItem.product_id == item.product_id)
+                .values(quantity=InventoryItem.quantity + item.quantity, updated_at=datetime.utcnow())
+            )
+        order.stock_reserved = False
+    elif order.stock_managed and not order.stock_reserved and was_cancelled and not will_be_cancelled:
+        for item in order.items:
+            result = db.execute(
+                update(InventoryItem)
+                .where(InventoryItem.product_id == item.product_id, InventoryItem.quantity >= item.quantity)
+                .values(quantity=InventoryItem.quantity - item.quantity, updated_at=datetime.utcnow())
+            )
+            if result.rowcount != 1:
+                db.rollback()
+                raise OrderError({"status": f"Stock insuficiente para reactivar {order.code}."})
+        order.stock_reserved = True
+
+    order.status = status
+    if status == "pagado":
+        order.paid_at = datetime.utcnow()
+
+
 def anonymize(order: Order) -> None:
     """Derecho de supresión: elimina datos personales, conserva importes para contabilidad."""
     order.first_names = "[ANONIMIZADO]"
@@ -124,15 +196,15 @@ def anonymize(order: Order) -> None:
 
 
 def whatsapp_url(order: Order, s: Settings) -> str:
-    items_text = "%0A".join([f"{i.quantity}x {i.name}" for i in order.items])
-    msg = (
-        f"Hola! Quisiera consultar por mi pedido {order.code} de DiptoKill-Bt®.%0A"
-        f"Nombre: {order.first_names} {order.last_names}%0A"
-        f"Tel: {order.phone}%0A"
-        f"Email: {order.email}%0A"
-        f"Dirección: {order.street}, {order.city}, {order.province} {order.postal_code}%0A"
-        f"Productos:%0A{items_text}%0A"
-        f"Total: ${order.total}%0A"
+    items_text = "\n".join(f"{i.quantity}x {i.name}" for i in order.items)
+    message = (
+        f"Hola! Quisiera consultar por mi pedido {order.code} de DiptoKill-Bt®.\n"
+        f"Nombre: {order.first_names} {order.last_names}\n"
+        f"Tel: {order.phone}\n"
+        f"Email: {order.email}\n"
+        f"Dirección: {order.street}, {order.city}, {order.province} {order.postal_code}\n"
+        f"Productos:\n{items_text}\n"
+        f"Total: ${order.total}\n"
         f"Método de pago: {order.payment_method}"
     )
-    return f"https://wa.me/{s.whatsapp_number}?text={msg}"
+    return f"https://wa.me/{s.whatsapp_number}?text={quote(message)}"

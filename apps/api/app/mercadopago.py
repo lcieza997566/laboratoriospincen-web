@@ -25,14 +25,26 @@ class MercadoPagoClient:
         return {"Authorization": f"Bearer {self.access_token}", "Content-Type": "application/json"}
 
     def create_preference(self, order: Order) -> dict[str, Any]:
+        subtotal = int(getattr(order, "subtotal", sum(i.unit_price * i.quantity for i in order.items)))
+        discount = int(getattr(order, "discount", 0))
+        discounted_subtotal = subtotal - discount
+        base_totals = [i.unit_price * i.quantity for i in order.items]
+        discounted_totals = [
+            total * discounted_subtotal // subtotal if subtotal else total
+            for total in base_totals
+        ]
+        remainder = discounted_subtotal - sum(discounted_totals)
+        for index in range(remainder):
+            discounted_totals[index] += 1
+
         items = [
             {
-                "title": i.name[:120],
-                "quantity": i.quantity,
-                "unit_price": i.unit_price,
+                "title": f"{item.name} ({item.quantity} un.)"[:120],
+                "quantity": 1,
+                "unit_price": discounted_total,
                 "currency_id": "ARS",
             }
-            for i in order.items
+            for item, discounted_total in zip(order.items, discounted_totals)
         ]
         # Shipping cost as separate item if not free
         if order.shipping > 0:

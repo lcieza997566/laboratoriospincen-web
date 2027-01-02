@@ -17,7 +17,7 @@ const t = {
     title: 'Tienda — DiptoKill-BT®',
     description: 'Compra DiptoKill-Bt® online. Biolarvicida a base de Bacillus thuringiensis israelensis para el control del mosquito Aedes aegypti.',
     heroTitle: 'Tienda en línea',
-    heroSubtitle: 'Comprá DiptoKill-Bt® y recibilo en 24-48hs en CABA y GBA.',
+    heroSubtitle: 'Comprá DiptoKill-Bt® y recibilo en todo el país por Correo Argentino.',
     cta: 'Comprar ahora',
     emptyCart: 'Tu carrito está vacío',
     cartItems: 'items en tu carrito',
@@ -30,17 +30,17 @@ const t = {
     subtotal: 'Subtotal',
     shipping: 'Envío',
     total: 'Total',
-    freeShippingOver: 'Envío gratis desde $15.000 en CABA y GBA',
-    shippingCabaGba: 'Envío CABA y GBA: $2.500',
-    shippingInterior: 'Envío al interior: $4.500 (gratis desde $25.000)',
-    paymentTransfer: 'Transferencia bancaria (10% descuento)',
+    volumeDiscount: '20% de descuento desde 10 unidades · 30% desde 100',
+    shippingCabaGba: 'Envío AMBA: $8.000',
+    shippingInterior: 'Envío al resto del país: $15.000',
+    paymentTransfer: 'Transferencia bancaria o pedido por WhatsApp',
     paymentMercadoPago: 'Mercado Pago (tarjetas y efectivo)',
   },
   pt: {
     title: 'Loja — DiptoKill-BT®',
     description: 'Compre DiptoKill-Bt® online. Biolarvicida à base de Bacillus thuringiensis israelensis para o controle do mosquito Aedes aegypti.',
     heroTitle: 'Loja online',
-    heroSubtitle: 'Compre DiptoKill-Bt® e receba em 24-48hs em CABA e GBA.',
+    heroSubtitle: 'Compre DiptoKill-Bt® e receba em todo o país pelo Correo Argentino.',
     cta: 'Comprar agora',
     emptyCart: 'Seu carrinho está vazio',
     cartItems: 'itens no seu carrinho',
@@ -53,10 +53,10 @@ const t = {
     subtotal: 'Subtotal',
     shipping: 'Entrega',
     total: 'Total',
-    freeShippingOver: 'Frete grátis a partir de AR$ 15.000 (CABA e GBA)',
-    shippingCabaGba: 'Entrega CABA e GBA: AR$ 2.500',
-    shippingInterior: 'Entrega para o interior: AR$ 4.500 (grátis a partir de AR$ 25.000)',
-    paymentTransfer: 'Transferência bancária (10% desconto)',
+    volumeDiscount: '20% de desconto a partir de 10 unidades · 30% a partir de 100',
+    shippingCabaGba: 'Entrega AMBA: AR$ 8.000',
+    shippingInterior: 'Entrega para o resto do país: AR$ 15.000',
+    paymentTransfer: 'Transferência bancária ou pedido pelo WhatsApp',
     paymentMercadoPago: 'Mercado Pago (cartões e boleto)',
   },
 }[locale];
@@ -128,7 +128,7 @@ const structuredData = {
           <div class="mt-6 flex items-center gap-3 text-sm text-gray-500">
             <span class="flex items-center gap-1">
               <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
-              <span>Envío 24-48hs a CABA y GBA</span>
+              <span>Envíos a todo el país por Correo Argentino</span>
             </span>
           </div>
         </div>
@@ -163,7 +163,7 @@ const structuredData = {
           <div class="text-sm font-medium text-gray-900">{t.shippingInterior}</div>
         </div>
         <div class="p-4 rounded-lg bg-primary-50">
-          <div class="text-xs font-semibold text-primary-700 uppercase tracking-wider mb-1">{t.freeShippingOver}</div>
+          <div class="text-xs font-semibold text-primary-700 uppercase tracking-wider mb-1">{t.volumeDiscount}</div>
         </div>
       </div>
     </div>
@@ -189,8 +189,8 @@ const structuredData = {
             id={product.id}
             name={product.name}
             description={product.shortDescription || product.description}
-            price={product.price}
-            listPrice={product.listPrice}
+            transferPrice={product.transfer_price}
+            mercadoPagoPrice={product.mercadopago_price}
             image={product.image}
             category={product.category}
             stock={product.stock}
@@ -240,34 +240,19 @@ const structuredData = {
           </div>
           <div class="mt-6 pt-6 border-t border-gray-100">
             <div class="flex justify-between text-sm mb-2">
-              <span class="text-gray-600">{t.subtotal}</span>
+              <span class="text-gray-600">Subtotal (transferencia)</span>
               <span id="cart-subtotal" class="font-bold text-gray-900">$ 0</span>
             </div>
             <div class="flex justify-between text-sm mb-2">
               <span class="text-gray-600">{t.shipping}</span>
-              <span id="cart-shipping" class="font-bold text-gray-900">$ 2.500</span>
+              <span id="cart-shipping" class="font-bold text-gray-900">Según destino</span>
             </div>
             <div class="flex justify-between text-sm mb-4">
-              <span class="text-gray-600">{t.total}</span>
-              <span id="cart-total" class="text-lg font-bold text-primary-600">$ 0</span>
+              <span class="text-gray-600">Total final</span>
+              <span id="cart-total" class="text-lg font-bold text-primary-600">En checkout</span>
             </div>
 
-            <div class="space-y-3">
-              <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer">
-                <input type="radio" name="payment" class="mt-1" />
-                <div>
-                  <div class="text-sm font-medium text-gray-900">{t.paymentTransfer}</div>
-                  <div class="text-xs text-gray-500">10% de descuento aplicado automáticamente</div>
-                </div>
-              </label>
-              <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer">
-                <input type="radio" name="payment" class="mt-1" />
-                <div>
-                  <div class="text-sm font-medium text-gray-900">{t.paymentMercadoPago}</div>
-                  <div class="text-xs text-gray-500">Tarjetas de crédito, débito y efectivo</div>
-                </div>
-              </label>
-            </div>
+            <p class="text-xs text-gray-500 mb-4">Elegí transferencia/WhatsApp o Mercado Pago y tu zona de envío en el checkout. Los descuentos por cantidad se calculan automáticamente.</p>
 
             <button
               id="checkout-button"
@@ -346,8 +331,8 @@ const structuredData = {
       if (cart.length === 0) {
         container.innerHTML = '';
         if (subtotalEl) subtotalEl.textContent = '$ 0';
-        if (shippingEl) shippingEl.textContent = '$ 2.500';
-        if (totalEl) totalEl.textContent = '$ 0';
+        if (shippingEl) shippingEl.textContent = 'Según destino';
+        if (totalEl) totalEl.textContent = 'En checkout';
         if (checkoutBtn) checkoutBtn.disabled = true;
         return;
       }
@@ -360,7 +345,7 @@ const structuredData = {
             <img src="${item.image || '/images/og-default.jpg'}" alt="${item.name}" class="w-12 h-12 object-cover rounded-lg">
             <div class="flex-1 min-w-0">
               <h4 class="text-sm font-bold text-gray-900 line-clamp-1">${item.name}</h4>
-              <p class="text-xs text-gray-600">$ ${item.price.toLocaleString()} c/u</p>
+              <p class="text-xs text-gray-600">Transferencia: $ ${item.price.toLocaleString()} c/u</p>
               <div class="flex items-center gap-2 mt-1">
                 <button class="qty-btn w-6 h-6 rounded border border-gray-200 text-gray-600 hover:bg-gray-50" data-action="decrease" data-id="${item.id}">−</button>
                 <span class="w-4 text-center text-xs font-medium">${item.quantity}</span>
@@ -374,12 +359,9 @@ const structuredData = {
         `;
       }).join('');
 
-      const shipping = subtotal >= 15000 ? 0 : 2500;
-      const total = subtotal + shipping;
-
       if (subtotalEl) subtotalEl.textContent = '$ ' + subtotal.toLocaleString();
-      if (shippingEl) shippingEl.textContent = shipping === 0 ? 'Gratis' : '$ ' + shipping.toLocaleString();
-      if (totalEl) totalEl.textContent = '$ ' + total.toLocaleString();
+      if (shippingEl) shippingEl.textContent = 'Según destino';
+      if (totalEl) totalEl.textContent = 'En checkout';
       if (checkoutBtn) checkoutBtn.disabled = false;
 
       // Quantity buttons

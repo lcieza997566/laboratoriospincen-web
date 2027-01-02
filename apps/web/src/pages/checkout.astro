@@ -27,10 +27,14 @@ const t = {
     orderTitle: 'Tu pedido',
     subtotal: 'Subtotal',
     shipping: 'Envío',
+    shippingZone: 'Zona de envío',
+    shippingSelect: 'Seleccioná la zona de envío',
+    shippingAmba: 'AMBA — $8.000',
+    shippingInterior: 'Resto del país — $15.000',
     total: 'Total',
     paymentTitle: 'Método de pago',
-    transfer: 'Transferencia bancaria',
-    transferDesc: '10% de descuento. Vas a ver el alias al confirmar el pedido.',
+    transfer: 'Transferencia bancaria / pedido por WhatsApp',
+    transferDesc: 'Precio preferencial; el equipo coordinará la transferencia por WhatsApp.',
     mercadopago: 'Mercado Pago',
     mercadopagoDesc: 'Tarjetas de crédito, débito y efectivo (PagoFácil, Rapipago).',
     privacyLabel: 'Acepto los términos y condiciones y la política de privacidad.',
@@ -67,10 +71,14 @@ const t = {
     orderTitle: 'Seu pedido',
     subtotal: 'Subtotal',
     shipping: 'Entrega',
+    shippingZone: 'Zona de entrega',
+    shippingSelect: 'Selecione a zona de entrega',
+    shippingAmba: 'AMBA — AR$ 8.000',
+    shippingInterior: 'Resto do país — AR$ 15.000',
     total: 'Total',
     paymentTitle: 'Método de pagamento',
-    transfer: 'Transferência bancária',
-    transferDesc: '10% de desconto. Você verá o alias ao confirmar o pedido.',
+    transfer: 'Transferência bancária / pedido pelo WhatsApp',
+    transferDesc: 'Preço preferencial; a equipe combinará a transferência pelo WhatsApp.',
     mercadopago: 'Mercado Pago',
     mercadopagoDesc: 'Cartões de crédito, débito e boleto.',
     privacyLabel: 'Aceito os termos e condições e a política de privacidade.',
@@ -168,6 +176,14 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
                   </select>
                 </div>
                 <div>
+                  <label class="label" for="shipping_method">{t.shippingZone}</label>
+                  <select name="shipping_method" id="shipping_method" class="input" required>
+                    <option value="" selected disabled>{t.shippingSelect}</option>
+                    <option value="caba_gba">{t.shippingAmba}</option>
+                    <option value="interior">{t.shippingInterior}</option>
+                  </select>
+                </div>
+                <div>
                   <label class="label" for="postal_code">{t.postalCode}</label>
                   <input type="text" name="postal_code" id="postal_code" class="input" placeholder="B1886BXE" />
                 </div>
@@ -228,7 +244,7 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
                 <span class="font-medium text-gray-900" id="checkout-shipping">-</span>
               </div>
               <div id="discount-row" class="hidden justify-between text-sm text-green-700">
-                <span>Descuento por transferencia</span>
+                <span>Descuento por cantidad</span>
                 <span id="checkout-discount"></span>
               </div>
               <div class="flex justify-between text-lg font-bold text-primary-600 border-t pt-3">
@@ -337,9 +353,7 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
         <span class="font-medium text-gray-900">${money(item.price * item.quantity)}</span>
       </div>`).join('');
 
-    // CABA y Buenos Aires usan la tarifa CABA/GBA; el resto, la del interior.
-    const shippingMethod = () =>
-      ['Buenos Aires', 'Capital Federal'].includes(byId<HTMLSelectElement>('province').value) ? 'caba_gba' : 'interior';
+    const shippingMethod = () => byId<HTMLSelectElement>('shipping_method').value;
     const paymentMethod = () => document.querySelector<HTMLInputElement>('input[name="payment_method"]:checked')?.value || 'mercadopago';
 
     const api = async (path: string, body: unknown) => {
@@ -362,6 +376,12 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
         updateSubmitButton();
         return;
       }
+      if (!shippingMethod()) {
+        quoteReady = false;
+        quoteError.classList.add('hidden');
+        updateSubmitButton();
+        return;
+      }
       const current = ++quoteRequest;
       quoteReady = false;
       quoteError.classList.add('hidden');
@@ -369,11 +389,19 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
       try {
         const q = await api('/quote', { items, shipping_method: shippingMethod(), payment_method: paymentMethod() });
         if (current !== quoteRequest) return;
+        byId('checkout-items').innerHTML = q.lines.map((line: { name: string; unit_price: number; quantity: number; total: number }) => `
+          <div class="flex items-center gap-3 mb-3 pb-3 border-b border-gray-100 last:border-0">
+            <div class="flex-1 min-w-0">
+              <h4 class="text-sm font-bold text-gray-900">${escape(line.name)}</h4>
+              <p class="text-xs text-gray-600">${money(line.unit_price)} x ${line.quantity}</p>
+            </div>
+            <span class="font-medium text-gray-900">${money(line.total)}</span>
+          </div>`).join('');
         byId('checkout-subtotal').textContent = money(q.subtotal);
-        byId('checkout-shipping').textContent = q.shipping ? money(q.shipping) : 'Gratis';
-        byId('checkout-discount').textContent = '- ' + money(q.transfer_discount);
-        byId('discount-row').classList.toggle('hidden', !q.transfer_discount);
-        byId('discount-row').classList.toggle('flex', !!q.transfer_discount);
+        byId('checkout-shipping').textContent = money(q.shipping);
+        byId('checkout-discount').textContent = `- ${money(q.discount)} (${q.discount_pct}%)`;
+        byId('discount-row').classList.toggle('hidden', !q.discount);
+        byId('discount-row').classList.toggle('flex', !!q.discount);
         byId('checkout-total').textContent = money(q.total);
         quoteReady = true;
         updateSubmitButton();
@@ -395,7 +423,7 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
     document.addEventListener('change', (e) => {
       updateSubmitButton();
       const name = (e.target as HTMLInputElement).name;
-      if (name === 'province' || name === 'payment_method') updateTotals();
+      if (name === 'shipping_method' || name === 'payment_method') updateTotals();
     });
     byId('retry-quote').addEventListener('click', updateTotals);
     updateSubmitButton();
@@ -441,7 +469,9 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
         }
 
         const detail = payment.method === 'transferencia'
-          ? `Transferí ${money(result.total)} al alias ${payment.alias} (${payment.holder}).`
+          ? payment.alias
+            ? `Transferí ${money(result.total)} al alias ${payment.alias} (${payment.holder}).`
+            : 'El equipo te contactará por WhatsApp para coordinar la transferencia.'
           : 'No pudimos abrir Mercado Pago. Escribinos por WhatsApp para coordinar el pago.';
         byId('success-message').textContent = `Pedido ${result.code}. ${detail} Código de consulta: ${result.access_token}`;
         byId('success-modal').classList.remove('hidden');
