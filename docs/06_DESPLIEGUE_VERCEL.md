@@ -18,10 +18,10 @@ Vercel publica solo el sitio estático. La API y el archivo SQLite persistente s
 3. Importá el repo: `lcieza997566/laboratoriospincen-web`
 4. Mantener el directorio raíz del repositorio como **Root Directory**. El proyecto usa npm workspaces y el `vercel.json` del repositorio ya define build y salida.
 5. Verificar esta configuración en **Settings → Build and Deployment**:
-   - **Install Command:** `npm install`
+   - **Install Command:** `npm ci`
    - **Build Command:** `npm run build --workspace=apps/web`
    - **Output Directory:** `apps/web/dist`
-   - **Node.js Version:** 26.x (la configurada actualmente para este proyecto)
+   - **Node.js Version:** 22.x o superior (el proyecto requiere Node `>=22.23.4`)
 6. Click **Deploy**. Si el proyecto ya existe, aplicar la configuración y volver a desplegar.
 
 No configurar `apps/web` como Root Directory: el workspace raíz contiene el `package.json` que el comando de build necesita. Vercel no hospeda la API ni la base de datos en esta arquitectura.
@@ -49,8 +49,9 @@ El dominio de pruebas es `institucional.laboratoriospincen.com.ar`. Asociarlo al
 ## Paso 4: Verificación
 
 ```bash
-# Build local desde la raíz del repositorio
-npm install
+# Instalación reproducible, audit y build desde la raíz del repositorio
+npm ci
+npm audit
 npm run build --workspace=apps/web
 
 # API desplegada en Railway

@@ -6,7 +6,7 @@ Sitio institucional y e-commerce de **Laboratorios Pincen S.A.** — empresa de 
 
 | Componente | Tecnología | Dónde se hostea |
 |------------|------------|-----------------|
-| Frontend institucional | Astro 4 (SSG) | **Vercel** (Static) |
+| Frontend institucional | Astro 7 (SSG) | **Vercel** (Static) |
 | API | FastAPI (Python) | **Railway** o **Render** (Serverless) |
 | Base de datos | SQLite | Archivo dentro de un volumen persistente de Railway |
 | Pagos | Mercado Pago Checkout Pro | Externo |
@@ -24,6 +24,7 @@ laboratoriospincen-web/
 │   └── app/            # Rutas, modelos, pagos y notificaciones
 ├── api/                # Implementación anterior; no usar para el servicio actual
 ├── vercel.json         # Configuración de despliegue en Vercel
+├── package-lock.json   # Dependencias npm reproducibles y auditadas
 ├── vercel.env.example  # Variables de entorno para Vercel
 ├── docker-compose.yml  # Desarrollo local (PostgreSQL, pgAdmin, Plausible)
 ├── docs/               # Documentación (01-08)
@@ -50,6 +51,11 @@ Ver `api/.env.example`
 ## 🧪 Verificación
 
 ```bash
+# Instalar exactamente las dependencias del lockfile
+npm ci
+npm audit
+npm run build:web
+
 # Health check de la API (en Railway/Render)
 curl https://tu-api.up.railway.app/health
 
