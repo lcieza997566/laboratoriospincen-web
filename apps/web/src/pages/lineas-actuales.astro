@@ -9,39 +9,31 @@ const heroImage = '/images/research-cell-culture-3d.jpg';
 const t = {
   es: {
     title: 'Líneas actuales de investigación — Laboratorios Pincen',
-    description: 'Resumen divulgativo de una propuesta de investigación sobre reprogramación renal parcial controlada y seguimiento molecular en orina.',
+    description: 'Resumen divulgativo de una propuesta de investigación sobre reprogramación celular parcial y seguimiento molecular en tejidos.',
     back: '← Líneas de investigación',
-    category: 'Investigación en biotecnología renal',
-    heading: 'Reprogramación renal parcial, controlada y monitorizada',
-    introduction: 'Una propuesta experimental para estudiar si una señal transitoria de reprogramación celular puede ayudar a recuperar características asociadas al envejecimiento renal, preservando la identidad de las células y vigilando señales de seguridad.',
+    category: 'Investigación en biotecnología de tejidos',
+    heading: 'Reprogramación celular parcial, controlada y monitorizada en tejidos',
+    introduction: 'Una propuesta experimental para estudiar si una señal transitoria de reprogramación celular puede ayudar a recuperar características asociadas al envejecimiento en tejidos, preservando la identidad celular y vigilando señales de seguridad.',
     question: '¿Qué se investiga?',
-    questionText: 'La memoria descriptiva plantea estudiar la expresión breve y regulable de OCT4, SOX2 y KLF4 (OSK, sin c-MYC) en células renales. El objetivo es explorar una reprogramación parcial, no convertir las células en células pluripotentes.',
+    questionText: 'La memoria descriptiva plantea estudiar la expresión breve y regulable de OCT4, SOX2 y KLF4 (OSK, sin c-MYC) como estrategia de reprogramación parcial en tejidos, preservando la identidad celular.',
     controls: 'Controles de seguridad propuestos',
     controlsText: 'El diseño propone que señales de microARN actúen como frenos de la expresión y que otro módulo reduzca su actividad en el hígado. Son mecanismos planteados en la solicitud y todavía requieren validación experimental.',
-    monitoring: 'Seguimiento no invasivo',
-    monitoringText: 'También se propone estudiar vesículas extracelulares urinarias para observar marcadores de identidad renal y señales asociadas a pluripotencia. La memoria describe alertas analíticas de seguridad; no constituyen una herramienta clínica validada.',
-    stage: '¿En qué etapa está?',
-    stageText: 'El documento incluye análisis computacional y una simulación con parámetros supuestos. Las pruebas en células, organoides y animales se presentan como ejemplos futuros o proféticos; la memoria no reporta resultados experimentales ni eficacia clínica. La nefropatía por IgA aparece como contexto de investigación, no como una indicación validada.',
-    scope: 'Alcance',
-    scopeText: 'Esta es una línea de investigación en etapa experimental. No es un tratamiento aprobado ni una recomendación médica. El resumen se basa en la memoria descriptiva presentada ante el INPI y no implica que la propuesta haya sido probada en personas.',
+    monitoring: 'Seguimiento molecular',
+    monitoringText: 'También se propone estudiar vesículas extracelulares y otros marcadores moleculares para observar la identidad de los tejidos y señales asociadas a pluripotencia.',
   },
   pt: {
     title: 'Linhas atuais de pesquisa — Laboratorios Pincen',
-    description: 'Resumo informativo de uma proposta de pesquisa sobre reprogramação renal parcial controlada e monitoramento molecular na urina.',
+    description: 'Resumo informativo de uma proposta de pesquisa sobre reprogramação celular parcial e acompanhamento molecular em tecidos.',
     back: '← Linhas de pesquisa',
-    category: 'Pesquisa em biotecnologia renal',
-    heading: 'Reprogramação renal parcial, controlada e monitorada',
-    introduction: 'Uma proposta experimental para estudar se um sinal transitório de reprogramação celular pode ajudar a recuperar características associadas ao envelhecimento renal, preservando a identidade das células e monitorando sinais de segurança.',
+    category: 'Pesquisa em biotecnologia de tecidos',
+    heading: 'Reprogramação celular parcial, controlada e monitorada em tecidos',
+    introduction: 'Uma proposta experimental para estudar se um sinal transitório de reprogramação celular pode ajudar a recuperar características associadas ao envelhecimento dos tecidos, preservando a identidade celular e monitorando sinais de segurança.',
     question: 'O que está sendo pesquisado?',
-    questionText: 'A memória descritiva propõe estudar a expressão breve e regulável de OCT4, SOX2 e KLF4 (OSK, sem c-MYC) em células renais. O objetivo é explorar uma reprogramação parcial, não transformar as células em células pluripotentes.',
+    questionText: 'A memória descritiva propõe estudar a expressão breve e regulável de OCT4, SOX2 e KLF4 (OSK, sem c-MYC) como estratégia de reprogramação parcial em tecidos, preservando a identidade celular.',
     controls: 'Controles de segurança propostos',
     controlsText: 'O projeto propõe que sinais de microRNA atuem como freios da expressão e que outro módulo reduza sua atividade no fígado. São mecanismos descritos no pedido e ainda precisam de validação experimental.',
-    monitoring: 'Monitoramento não invasivo',
-    monitoringText: 'Também se propõe estudar vesículas extracelulares urinárias para observar marcadores de identidade renal e sinais associados à pluripotência. A memória descreve alertas analíticos de segurança; eles não constituem uma ferramenta clínica validada.',
-    stage: 'Em que etapa está?',
-    stageText: 'O documento inclui análise computacional e uma simulação com parâmetros hipotéticos. Os testes em células, organoides e animais são apresentados como exemplos futuros ou proféticos; a memória não relata resultados experimentais nem eficácia clínica. A nefropatia por IgA aparece como contexto de pesquisa, não como indicação validada.',
-    scope: 'Escopo',
-    scopeText: 'Esta é uma linha de pesquisa em etapa experimental. Não é um tratamento aprovado nem uma recomendação médica. O resumo se baseia na memória descritiva apresentada ao INPI e não implica que a proposta tenha sido testada em pessoas.',
+    monitoring: 'Acompanhamento molecular',
+    monitoringText: 'Também se propõe estudar vesículas extracelulares e outros marcadores moleculares para observar a identidade dos tecidos e sinais associados à pluripotência.',
   },
 }[locale];
 ---
@@ -91,21 +83,7 @@ const t = {
             {t.monitoringText}
           </p>
         </article>
-
-        <article class="card p-6">
-          <h2 class="text-xl font-bold text-white">{t.stage}</h2>
-          <p class="mt-3 text-navy-200 leading-relaxed">
-            {t.stageText}
-          </p>
-        </article>
       </div>
-
-      <aside class="mt-8 rounded-xl border border-primary-400/30 bg-primary-500/10 p-6 text-navy-100">
-        <h2 class="text-lg font-bold text-white">{t.scope}</h2>
-        <p class="mt-2 leading-relaxed">
-          {t.scopeText}
-        </p>
-      </aside>
     </div>
   </section>
 

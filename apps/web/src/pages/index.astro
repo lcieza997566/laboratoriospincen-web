@@ -94,6 +94,11 @@ const structuredData = {
 };
 
 const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
+const features = [
+  { ...t.research, image: '/images/research-cell-culture-3d.jpg', alt: locale === 'es' ? 'Microscopio de laboratorio' : 'Microscópio de laboratório' },
+  { ...t.innovation, image: '/images/feature-innovation.jpg', alt: locale === 'es' ? 'Equipo de laboratorio para investigación biotecnológica' : 'Equipamento de laboratório para pesquisa biotecnológica' },
+  { ...t.production, image: '/images/feature-production.jpg', alt: locale === 'es' ? 'Equipos de producción biotecnológica' : 'Equipamentos de produção biotecnológica' },
+];
 ---
 
 <BaseLayout
@@ -179,12 +184,10 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
       </div>
 
       <div class="grid md:grid-cols-3 gap-6">
-        {[
-          t.research,
-          t.innovation,
-          t.production,
-        ].map((feature) => (
-          <article class="card-hover p-6 animate-fade-in bg-navy-950/70 border-navy-700 hover:border-primary-400/50">
+        {features.map((feature) => (
+          <article class="card-hover animate-fade-in overflow-hidden bg-navy-950/70 border-navy-700 hover:border-primary-400/50">
+            <img src={feature.image} alt={feature.alt} width={452} height={452} class="h-44 w-full object-cover" loading="lazy" decoding="async" />
+            <div class="p-6">
             <div class="w-10 h-10 rounded-lg bg-primary-500/15 flex items-center justify-center text-primary-300 mb-4">
               {feature.title === 'Investigación' || feature.title === 'Pesquisa' ? (
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -196,6 +199,7 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
             </div>
             <h3 class="text-lg font-bold text-white mb-2">{feature.title}</h3>
             <p class="text-sm text-navy-200 leading-relaxed">{feature.desc}</p>
+            </div>
           </article>
         ))}
       </div>
