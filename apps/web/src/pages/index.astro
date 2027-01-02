@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import CallToAction from '@/components/CallToAction.astro';
+import { SITE_URL } from '@/lib/site';
 
 const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
 const base = locale === 'pt' ? '/pt' : '';
@@ -30,11 +31,11 @@ const t = {
     diptokill: {
       title: 'DiptoKill-BT®',
       desc: 'Biolarvicida avanzado para el control del mosquito Aedes aegypti, vector del dengue. A base de Bacillus thuringiensis israelensis (B.t.i H-14).',
-      btn: 'Ver producto',
+      btn: 'Ver Productos',
     },
     aging: {
-      title: 'Aging — Epigenética',
-      desc: 'Investigación en reprogramación celular parcial para revertir el envejecimiento epigenético. Plataforma ICER.',
+      title: 'Aging — Rejuvenecimiento Tisular',
+      desc: 'Investigación en epigenética y reprogramación celular parcial orientada al estudio del rejuvenecimiento tisular. Plataforma ICER.',
       btn: 'Ver más',
     },
     facilities: {
@@ -65,11 +66,11 @@ const t = {
     diptokill: {
       title: 'DiptoKill-BT®',
       desc: 'Biolarvicida avançado para o controle do mosquito Aedes aegypti, vetor da dengue. À base de Bacillus thuringiensis israelensis (B.t.i H-14).',
-      btn: 'Ver produto',
+      btn: 'Ver Produtos',
     },
     aging: {
-      title: 'Aging — Epigenética',
-      desc: 'Pesquisa em reprogramação celular parcial para reverter o envelhecimento epigenético. Plataforma ICER.',
+      title: 'Aging — Rejuvenescimento Tecidual',
+      desc: 'Pesquisa em epigenética e reprogramação celular parcial voltada ao estudo do rejuvenescimento tecidual. Plataforma ICER.',
       btn: 'Ver mais',
     },
     facilities: {
@@ -84,8 +85,8 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   'name': 'Laboratorios Pincen S.A.',
-  'url': 'https://diptokill-bt.com.ar',
-  'logo': 'https://diptokill-bt.com.ar/images/logo.svg',
+  'url': SITE_URL,
+  'logo': `${SITE_URL}/images/logo.svg`,
   'sameAs': [
     'https://www.instagram.com/laboratoriospincen',
     'https://www.facebook.com/laboratoriospincen',
@@ -93,6 +94,11 @@ const structuredData = {
 };
 
 const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
+const features = [
+  { ...t.research, image: '/images/research-cell-culture-3d.jpg', alt: locale === 'es' ? 'Microscopio de laboratorio' : 'Microscópio de laboratório' },
+  { ...t.innovation, image: '/images/feature-innovation.jpg', alt: locale === 'es' ? 'Equipo de laboratorio para investigación biotecnológica' : 'Equipamento de laboratório para pesquisa biotecnológica' },
+  { ...t.production, image: '/images/feature-production.jpg', alt: locale === 'es' ? 'Equipos de producción biotecnológica' : 'Equipamentos de produção biotecnológica' },
+];
 ---
 
 <BaseLayout
@@ -105,17 +111,17 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
   <Header locale={locale} currentPath={Astro.url.pathname} />
 
   <!-- Hero -->
-  <section class="relative overflow-hidden section pt-20 pb-32">
+  <section class="relative isolate overflow-hidden section bg-gradient-navy pt-20 pb-32 text-white">
     <div class="absolute inset-0 -z-10" aria-hidden="true">
-      <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-primary-50 rounded-full blur-3xl" />
-      <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-secondary-100 rounded-full blur-3xl" />
+      <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-primary-500/15 rounded-full blur-3xl" />
+      <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-400/10 rounded-full blur-3xl" />
     </div>
 
     <div class="container-custom">
       <div class="grid lg:grid-cols-2 gap-12 items-center">
         <div class="space-y-6 animate-slide-up">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
-            <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-500/15 text-primary-200 text-xs font-semibold tracking-wide uppercase border border-primary-400/30">
+            <span class="w-2 h-2 rounded-full bg-primary-400 animate-pulse" />
             Biotech Argentina
           </span>
           <h1 class="text-5xl md:text-7xl font-display font-bold text-white text-balance leading-[1.1]">
@@ -132,16 +138,16 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
               {t.cta}
             </a>
           </div>
-          <div class="mt-8 flex items-center gap-3 text-sm text-gray-500">
+          <div class="mt-8 flex items-center gap-3 text-sm text-navy-200">
             <span class="flex items-center gap-1">
-              <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
-              <span>Registro ANMAT y PAMS vigente</span>
+              <svg class="w-4 h-4 text-primary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+              <span>EX-2025-07304855</span>
             </span>
           </div>
         </div>
 
         <div class="relative animate-scale-in" style="animation-delay: 100ms;">
-          <div class="relative h-[500px] rounded-2xl overflow-hidden shadow-xl border border-gray-100 group">
+          <div class="relative h-[500px] rounded-2xl overflow-hidden shadow-2xl border border-white/10 group">
             <img
               src={heroImage}
               alt={locale === 'es' ? 'Laboratorio Pincen - instalaciones' : 'Laboratório Pincen - instalações'}
@@ -165,12 +171,12 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
   <CallToAction locale={locale} variant="primary" />
 
   <!-- Features -->
-  <section class="section bg-surface-50">
+  <section class="section bg-navy-900 text-white">
     <div class="container-custom">
       <div class="text-center max-w-3xl mx-auto mb-16 animate-fade-in">
-        <span class="text-primary-600 font-semibold tracking-wide uppercase text-sm">{t.featuresTitle}</span>
+        <span class="text-primary-300 font-semibold tracking-wide uppercase text-sm">{t.featuresTitle}</span>
         <h2 class="text-3xl md:text-4xl font-display font-bold text-white mt-2">{locale === 'es' ? 'Ciencia aplicada' : 'Ciência aplicada'}</h2>
-        <p class="text-navy-300 mt-4 max-w-lg mx-auto">
+        <p class="text-navy-200 mt-4 max-w-lg mx-auto">
           {locale === 'es'
             ? 'Desarrollamos biotecnología de base con impacto real: desde el laboratorio hasta el territorio, con productos registrados y ciencia publicada.'
             : 'Desenvolvemos biotecnologia de base com impacto real: do laboratório ao território, com produtos registrados e ciência publicada.'}
@@ -178,13 +184,11 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
       </div>
 
       <div class="grid md:grid-cols-3 gap-6">
-        {[
-          t.research,
-          t.innovation,
-          t.production,
-        ].map((feature) => (
-          <article class="card-hover p-6 animate-fade-in">
-            <div class="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600 mb-4">
+        {features.map((feature) => (
+          <article class="card-hover animate-fade-in overflow-hidden bg-navy-950/70 border-navy-700 hover:border-primary-400/50">
+            <img src={feature.image} alt={feature.alt} width={452} height={452} class="h-44 w-full object-cover" loading="lazy" decoding="async" />
+            <div class="p-6">
+            <div class="w-10 h-10 rounded-lg bg-primary-500/15 flex items-center justify-center text-primary-300 mb-4">
               {feature.title === 'Investigación' || feature.title === 'Pesquisa' ? (
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               ) : feature.title === 'Innovación' || feature.title === 'Inovação' ? (
@@ -194,7 +198,8 @@ const heroImage = '/images/33f51eb25f4e3da0a72d17570b74a953_676x936_fit.jpg';
               )}
             </div>
             <h3 class="text-lg font-bold text-white mb-2">{feature.title}</h3>
-            <p class="text-sm text-navy-300 leading-relaxed">{feature.desc}</p>
+            <p class="text-sm text-navy-200 leading-relaxed">{feature.desc}</p>
+            </div>
           </article>
         ))}
       </div>

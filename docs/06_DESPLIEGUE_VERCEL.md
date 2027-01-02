@@ -1,110 +1,64 @@
 # Despliegue en Vercel — Laboratorios Pincen
 
-## Arquitectura
+## Arquitectura actual
 
-Todo el ecosistema corre en Vercel:
+Vercel publica solo el sitio estático. La API y el archivo SQLite persistente se ejecutan en Railway:
 
 | Componente | Dónde se hostea | Tecnología |
 |------------|-----------------|------------|
 | Frontend institucional | Vercel Static | Astro (SSG) |
-| API | Vercel Serverless Functions | Python (FastAPI adaptado) |
-| Base de datos | Vercel Postgres | PostgreSQL gestionado |
-| Dominios | Mesi (DNS) + Vercel | CNAME apuntando a Vercel |
+| API | Railway | FastAPI |
+| Base de datos | Railway Volume | SQLite |
+| DNS | Mesi | CNAME a Vercel |
 
 ## Paso 1: Crear el proyecto en Vercel
 
 1. Entrá a [vercel.com](https://vercel.com) e iniciá sesión
 2. **Add New → Project**
 3. Importá el repo: `lcieza997566/laboratoriospincen-web`
-4. Configuración:
-   - **Framework Preset:** Astro
-   - **Root Directory:** `apps/web`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-   - **Install Command:** `npm install`
-5. Click **Deploy**
+4. Mantener el directorio raíz del repositorio como **Root Directory**. El proyecto usa npm workspaces y el `vercel.json` del repositorio ya define build y salida.
+5. Verificar esta configuración en **Settings → Build and Deployment**:
+   - **Install Command:** `npm ci`
+   - **Build Command:** `npm run build --workspace=apps/web`
+   - **Output Directory:** `apps/web/dist`
+   - **Node.js Version:** 22.x o superior (el proyecto requiere Node `>=22.23.4`)
+6. Click **Deploy**. Si el proyecto ya existe, aplicar la configuración y volver a desplegar.
 
-## Paso 2: Crear la base de datos
+No configurar `apps/web` como Root Directory: el workspace raíz contiene el `package.json` que el comando de build necesita. Vercel no hospeda la API ni la base de datos en esta arquitectura.
 
-1. En el dashboard de Vercel, ir a **Storage** (menú izquierdo)
-2. **Create Database → Postgres**
-3. Nombre: `diptokill-db`
-4. Esperá a que se provisione
-5. Copiá la `DATABASE_URL` que te muestra Vercel
+## Paso 2: Variables de entorno del sitio
 
-## Paso 3: Variables de entorno
-
-En **Settings → Environment Variables**, agregá una por una:
+En **Settings → Environment Variables**, configurar:
 
 | Variable | Valor | Entorno |
 |----------|-------|---------|
-| `APP_API_KEY` | `e4a6868bd5bebf4fdfec501058b645162c7b840a6d7b3a5d9fafbddf8a3286bf` | Production |
-| `DATABASE_URL` | (de Vercel Postgres) | Production |
-| `MP_ACCESS_TOKEN` | (tu token de Mercado Pago) | Production |
-| `MP_WEBHOOK_SECRET` | (tu webhook secret de MP) | Production |
-| `WHATSAPP_NUMBER` | `5491171102222` | Production |
-| `COMPANY_NAME` | `Laboratorios Pincen S.A.` | Production |
-| `COMPANY_CUIT` | `30-70923985-2` | Production |
-| `PAYMENT_ALIAS` | (tu alias de Mercado Pago) | Production |
-| `PUBLIC_BASE_URL` | `https://institucional.laboratoriospincen.com.ar` | Production |
+| `PUBLIC_SITE_URL` | `https://institucional.laboratoriospincen.com.ar` | Production, Preview |
+| `PUBLIC_API_URL` | `https://diptokill-api-production.up.railway.app/v1` | Production, Preview |
+| `PUBLIC_APP_API_KEY` | Clave de API de uso público (nunca una clave admin) | Production, Preview |
+| `PUBLIC_WHATSAPP_NUMBER` | Número comercial sin `+` | Production, Preview |
+| `PUBLIC_COMPANY_NAME` | `Laboratorios Pincen S.A.` | Production, Preview |
+| `PUBLIC_COMPANY_CUIT` | CUIT de la empresa | Production, Preview |
 
-Después de agregar cada variable, click **Save** y luego **Redeploy** si te lo pide.
+Las variables `PUBLIC_*` se incluyen en el código que recibe el navegador. No guardar credenciales privadas como `APP_API_KEY`, `ADMIN_API_KEY` o tokens de Mercado Pago con ese prefijo.
+La autenticación actual del API expone `PUBLIC_APP_API_KEY` al navegador; debe tratarse como una clave pública y no como un secreto. No reutilizarla como clave administrativa.
 
-## Paso 4: Configurar dominios
+## Paso 3: Dominio de staging
 
-En **Settings → Domains**, agregá uno por uno:
+El dominio de pruebas es `institucional.laboratoriospincen.com.ar`. Asociarlo al proyecto nuevo solo después de comprobar que un deploy de Preview quedó **Ready** y sirve todas las rutas. Hoy el dominio está asignado a otro proyecto de Vercel; no quitarlo de ese proyecto hasta tener listo el cambio. No asignar todavía los dominios principales.
 
-- `institucional.laboratoriospincen.com.ar`
-- `www.laboratoriospincen.com.ar`
-- `diptokill-bt.com.ar`
-- `ventas.diptokill-bt.com.ar`
-- `renova.diptokill-bt.com.ar`
-
-Para cada dominio, Vercel te dará un valor CNAME. Agregalo en el panel de DNS de Mesi (panel.com.ar):
-
-| Tipo | Nombre | Valor |
-|------|--------|-------|
-| CNAME | `institucional` | (valor de Vercel) |
-| CNAME | `www` | (valor de Vercel) |
-| CNAME | `ventas` | (valor de Vercel) |
-| CNAME | `renova` | (valor de Vercel) |
-
-## Paso 5: Verificar el deploy
+## Paso 4: Verificación
 
 ```bash
-# Sitio principal
+# Instalación reproducible, audit y build desde la raíz del repositorio
+npm ci
+npm audit
+npm run build --workspace=apps/web
+
+# API desplegada en Railway
+curl https://diptokill-api-production.up.railway.app/health
+
+# Sitio desplegado
 curl -I https://institucional.laboratoriospincen.com.ar
-
-# Health check de la API
-curl https://institucional.laboratoriospincen.com.ar/api/health
-
-# Catálogo de productos
-curl -H "X-API-Key: e4a6868bd5bebf4fdfec501058b645162c7b840a6d7b3a5d9fafbddf8a3286bf" \
-  https://institucional.laboratoriospincen.com.ar/api/catalog
 ```
 
-## Paso 6: Migración de la base de datos
-
-Las funciones serverless crean las tablas automáticamente al recibir el primer pedido. Si querés inicializar la base de datos manualmente, podés hacer un request POST a `/api/orders` con datos de prueba, o conectarte directamente a Vercel Postgres desde tu cliente SQL preferido usando la `DATABASE_URL`.
-
-## Estructura de rutas
-
-| Ruta | Destino |
-|------|---------|
-| `/` | Frontend Astro (sitio institucional) |
-| `/es/`, `/pt/` | Versiones en español y portugués |
-| `/api/health` | Health check |
-| `/api/catalog` | Catálogo de productos (requiere X-API-Key) |
-| `/api/quote` | Cotizar carrito (requiere X-API-Key, POST) |
-| `/api/orders` | Crear pedido (requiere X-API-Key, POST) |
-| `/api/order?code=DK-XXXX` | Ver pedido (requiere X-API-Key + X-Order-Token) |
-| `/api/mercadopago` | Webhook de Mercado Pago |
-
-## Solución de problemas comunes
-
-| Problema | Solución |
-|----------|----------|
-| 404 en `/api/health` | Verificá que Root Directory sea `apps/web` y Output Directory sea `dist` |
-| 404 en sitio principal | Verificá que el dominio esté agregado en Settings → Domains |
-| Error de base de datos | Verificá que `DATABASE_URL` esté configurado y que sea de Vercel Postgres |
-| Webhook de MP no recibe | Verificá que `MP_WEBHOOK_SECRET` esté configurado y que el webhook en Mercado Pago apunte a `https://institucional.laboratoriospincen.com.ar/api/mercadopago` |
+Las páginas legales y el health check de la API se sirven desde Railway bajo `/privacidad`, `/eliminar-datos` y `/health`; no bajo `/api/*` en el dominio del sitio.

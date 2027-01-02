@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import { SITE_URL } from '@/lib/site';
 
 const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
 
@@ -16,8 +17,6 @@ const t = {
     lastName: 'Apellido',
     email: 'Email',
     phone: 'Teléfono / WhatsApp',
-    age: 'Edad',
-    ageHelp: 'Debés ser mayor de 18 años para comprar.',
     addressTitle: 'Dirección de entrega',
     street: 'Calle y número',
     city: 'Localidad',
@@ -28,22 +27,27 @@ const t = {
     orderTitle: 'Tu pedido',
     subtotal: 'Subtotal',
     shipping: 'Envío',
+    shippingZone: 'Zona de envío',
+    shippingSelect: 'Seleccioná la zona de envío',
+    shippingAmba: 'AMBA — $8.000',
+    shippingInterior: 'Resto del país — $15.000',
     total: 'Total',
     paymentTitle: 'Método de pago',
-    transfer: 'Transferencia bancaria',
-    transferDesc: '10% de descuento. Vas a ver el alias al confirmar el pedido.',
+    transfer: 'Transferencia bancaria / pedido por WhatsApp',
+    transferDesc: 'Precio preferencial; el equipo coordinará la transferencia por WhatsApp.',
     mercadopago: 'Mercado Pago',
     mercadopagoDesc: 'Tarjetas de crédito, débito y efectivo (PagoFácil, Rapipago).',
     privacyLabel: 'Acepto los términos y condiciones y la política de privacidad.',
     privacyLink: 'Términos y Condiciones',
     privacyLink2: 'Política de Privacidad',
-    ageVerify: 'Verifico que soy mayor de 18 años.',
     submitBtn: 'Finalizar compra',
     submitting: 'Procesando...',
     success: '¡Pedido realizado!',
     successMsg: 'Tu pedido ha sido creado correctamente. Guardá el código para consultar su estado.',
     error: 'Error al crear el pedido',
     errorMsg: 'Hubo un problema procesando tu pedido. Intentá de nuevo o contactanos por WhatsApp.',
+    quoteError: 'No pudimos calcular el total del pedido. Verificá tu conexión e intentá nuevamente; no podemos recibir el pedido sin una cotización válida.',
+    retryQuote: 'Reintentar cotización',
     backToStore: 'Volver a la tienda',
     contactWhatsApp: 'O contactanos por WhatsApp',
   },
@@ -57,8 +61,6 @@ const t = {
     lastName: 'Sobrenome',
     email: 'Email',
     phone: 'Telefone / WhatsApp',
-    age: 'Idade',
-    ageHelp: 'Você deve ser maior de 18 anos para comprar.',
     addressTitle: 'Endereço de entrega',
     street: 'Rua e número',
     city: 'Cidade',
@@ -69,22 +71,27 @@ const t = {
     orderTitle: 'Seu pedido',
     subtotal: 'Subtotal',
     shipping: 'Entrega',
+    shippingZone: 'Zona de entrega',
+    shippingSelect: 'Selecione a zona de entrega',
+    shippingAmba: 'AMBA — AR$ 8.000',
+    shippingInterior: 'Resto do país — AR$ 15.000',
     total: 'Total',
     paymentTitle: 'Método de pagamento',
-    transfer: 'Transferência bancária',
-    transferDesc: '10% de desconto. Você verá o alias ao confirmar o pedido.',
+    transfer: 'Transferência bancária / pedido pelo WhatsApp',
+    transferDesc: 'Preço preferencial; a equipe combinará a transferência pelo WhatsApp.',
     mercadopago: 'Mercado Pago',
     mercadopagoDesc: 'Cartões de crédito, débito e boleto.',
     privacyLabel: 'Aceito os termos e condições e a política de privacidade.',
     privacyLink: 'Termos e Condições',
     privacyLink2: 'Política de Privacidade',
-    ageVerify: 'Declaro que sou maior de 18 anos.',
     submitBtn: 'Finalizar compra',
     submitting: 'Processando...',
     success: 'Pedido realizado!',
     successMsg: 'Seu pedido foi criado com sucesso. Guarde o código para consultar o status.',
     error: 'Erro ao criar o pedido',
     errorMsg: 'Houve um problema processando seu pedido. Tente novamente ou entre em contato pelo WhatsApp.',
+    quoteError: 'Não foi possível calcular o total do pedido. Verifique sua conexão e tente novamente; não podemos receber o pedido sem uma cotação válida.',
+    retryQuote: 'Tentar cotação novamente',
     backToStore: 'Voltar à loja',
     contactWhatsApp: 'Ou entre em contato pelo WhatsApp',
   },
@@ -94,7 +101,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   'name': 'Checkout — DiptoKill-BT®',
-  'url': 'https://diptokill-bt.com.ar/checkout/',
+  'url': `${SITE_URL}/checkout/`,
 };
 
 const provinces = [
@@ -103,8 +110,8 @@ const provinces = [
   'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tucumán', 'Tierra del Fuego',
 ];
 
-// Las páginas legales las publica la API
-const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '');
+// La política de privacidad está publicada por la API.
+const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-production.up.railway.app/v1').replace(/\/v1\/?$/, '');
 ---
 
 <BaseLayout
@@ -114,21 +121,6 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
   structuredData={structuredData}
 >
   <Header locale={locale} currentPath={Astro.url.pathname} />
-
-  <div id="age-modal-checkout" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80">
-      <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
-        <div class="text-center">
-          <h2 class="text-xl font-bold text-gray-900 mb-2">Verificación de edad</h2>
-          <p class="text-gray-600 mb-6">Debés ser mayor de 18 años para completar tu compra.</p>
-          <button
-            id="age-confirm-checkout"
-            class="w-full btn btn-primary py-3 text-sm"
-          >
-            Soy mayor de 18 años
-          </button>
-        </div>
-      </div>
-    </div>
 
   <section class="section py-20">
     <div class="container-custom">
@@ -148,25 +140,20 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
               <h2 class="text-lg font-bold text-gray-900 mb-4">{t.formTitle}</h2>
               <div class="grid md:grid-cols-2 gap-6">
                 <div>
-                  <label class="label">{t.firstName}</label>
+                  <label class="label" for="first_names">{t.firstName}</label>
                   <input type="text" name="first_names" id="first_names" class="input" required placeholder="Juan" />
                 </div>
                 <div>
-                  <label class="label">{t.lastName}</label>
+                  <label class="label" for="last_names">{t.lastName}</label>
                   <input type="text" name="last_names" id="last_names" class="input" required placeholder="Pérez" />
                 </div>
                 <div>
-                  <label class="label">{t.email}</label>
+                  <label class="label" for="email">{t.email}</label>
                   <input type="email" name="email" id="email" class="input" required placeholder="juan@email.com" />
                 </div>
                 <div>
-                  <label class="label">{t.phone}</label>
+                  <label class="label" for="phone">{t.phone}</label>
                   <input type="tel" name="phone" id="phone" class="input" required placeholder="+54 9 11 2233 4455" />
-                </div>
-                <div>
-                  <label class="label">{t.age}</label>
-                  <input type="number" name="age" id="age" class="input" min="18" max="120" required placeholder="30" />
-                  <p class="text-xs text-gray-500 mt-1">{t.ageHelp}</p>
                 </div>
               </div>
             </div>
@@ -175,26 +162,34 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
               <h2 class="text-lg font-bold text-gray-900 mb-4">{t.addressTitle}</h2>
               <div class="grid md:grid-cols-2 gap-6">
                 <div>
-                  <label class="label">{t.street}</label>
+                  <label class="label" for="street">{t.street}</label>
                   <input type="text" name="street" id="street" class="input" required placeholder="Calle Falsa 123" />
                 </div>
                 <div>
-                  <label class="label">{t.city}</label>
+                  <label class="label" for="city">{t.city}</label>
                   <input type="text" name="city" id="city" class="input" required placeholder="Ranelagh" />
                 </div>
                 <div>
-                  <label class="label">{t.province}</label>
+                  <label class="label" for="province">{t.province}</label>
                   <select name="province" id="province" class="input" required>
                     {provinces.map((p) => <option value={p}>{p}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label class="label">{t.postalCode}</label>
+                  <label class="label" for="shipping_method">{t.shippingZone}</label>
+                  <select name="shipping_method" id="shipping_method" class="input" required>
+                    <option value="" selected disabled>{t.shippingSelect}</option>
+                    <option value="caba_gba">{t.shippingAmba}</option>
+                    <option value="interior">{t.shippingInterior}</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="postal_code">{t.postalCode}</label>
                   <input type="text" name="postal_code" id="postal_code" class="input" placeholder="B1886BXE" />
                 </div>
               </div>
               <div>
-                <label class="label">{t.notes}</label>
+                <label class="label" for="notes">{t.notes}</label>
                 <textarea name="notes" id="notes" class="input" rows="3" placeholder={t.notesPlaceholder}></textarea>
               </div>
             </div>
@@ -223,16 +218,10 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
               <div>
                 <label for="privacy_accepted" class="text-sm font-medium text-gray-900">{t.privacyLabel}</label>
                 <div class="text-xs text-gray-500">
-                  <a href={`${apiOrigin}/privacidad`} class="text-primary-600 hover:underline">{t.privacyLink}</a>
+                  <a href="/terminos/" class="text-primary-600 hover:underline">{t.privacyLink}</a>
                   {' y '}
-                  <a href={`${apiOrigin}/eliminar-datos`} class="text-primary-600 hover:underline">{t.privacyLink2}</a>
+                  <a href={`${apiOrigin}/privacidad`} class="text-primary-600 hover:underline" target="_blank" rel="noopener noreferrer">{t.privacyLink2}</a>
                 </div>
-              </div>
-            </div>
-            <div class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 bg-primary-50">
-              <input type="checkbox" name="age_verified" id="age_verified" form="checkout-form" required class="mt-1" />
-              <div>
-                <label for="age_verified" class="text-sm font-medium text-gray-900">{t.ageVerify}</label>
               </div>
             </div>
           </div>
@@ -255,13 +244,17 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
                 <span class="font-medium text-gray-900" id="checkout-shipping">-</span>
               </div>
               <div id="discount-row" class="hidden justify-between text-sm text-green-700">
-                <span>Descuento por transferencia</span>
+                <span>Descuento por cantidad</span>
                 <span id="checkout-discount"></span>
               </div>
               <div class="flex justify-between text-lg font-bold text-primary-600 border-t pt-3">
                 <span>{t.total}</span>
                 <span id="checkout-total">-</span>
               </div>
+            </div>
+            <div id="checkout-quote-error" class="hidden mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+              <p>{t.quoteError}</p>
+              <button id="retry-quote" type="button" class="mt-2 font-semibold underline">{t.retryQuote}</button>
             </div>
             <button
               id="submit-order"
@@ -336,7 +329,7 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
   <Footer locale={locale} />
 
   <script>
-    const API_URL = import.meta.env.PUBLIC_API_URL || '';
+    const API_URL = import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-production.up.railway.app/v1';
     const API_KEY = import.meta.env.PUBLIC_APP_API_KEY || '';
 
     type CartItem = { id: string; name: string; price: number; quantity: number };
@@ -351,14 +344,6 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
     const cart: CartItem[] = JSON.parse(localStorage.getItem('diptokill-cart') || '[]');
     const items = cart.map((item) => ({ product_id: item.id, quantity: item.quantity }));
 
-    // Verificación de edad
-    const ageModal = byId('age-modal-checkout');
-    if (localStorage.getItem('diptokill-age-verified') !== 'true') ageModal.classList.remove('hidden');
-    byId('age-confirm-checkout').addEventListener('click', () => {
-      localStorage.setItem('diptokill-age-verified', 'true');
-      ageModal.classList.add('hidden');
-    });
-
     byId('checkout-items').innerHTML = cart.map((item) => `
       <div class="flex items-center gap-3 mb-3 pb-3 border-b border-gray-100 last:border-0">
         <div class="flex-1 min-w-0">
@@ -368,9 +353,7 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
         <span class="font-medium text-gray-900">${money(item.price * item.quantity)}</span>
       </div>`).join('');
 
-    // CABA y Buenos Aires usan la tarifa CABA/GBA; el resto, la del interior.
-    const shippingMethod = () =>
-      ['Buenos Aires', 'Capital Federal'].includes(byId<HTMLSelectElement>('province').value) ? 'caba_gba' : 'interior';
+    const shippingMethod = () => byId<HTMLSelectElement>('shipping_method').value;
     const paymentMethod = () => document.querySelector<HTMLInputElement>('input[name="payment_method"]:checked')?.value || 'mercadopago';
 
     const api = async (path: string, body: unknown) => {
@@ -385,25 +368,53 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
 
     // Los totales los calcula la API, para que coincidan con el pedido
     let quoteRequest = 0;
+    let quoteReady = false;
+    const quoteError = byId('checkout-quote-error');
     const updateTotals = async () => {
-      if (!items.length) return;
+      if (!items.length) {
+        quoteReady = false;
+        updateSubmitButton();
+        return;
+      }
+      if (!shippingMethod()) {
+        quoteReady = false;
+        quoteError.classList.add('hidden');
+        updateSubmitButton();
+        return;
+      }
       const current = ++quoteRequest;
+      quoteReady = false;
+      quoteError.classList.add('hidden');
+      updateSubmitButton();
       try {
         const q = await api('/quote', { items, shipping_method: shippingMethod(), payment_method: paymentMethod() });
         if (current !== quoteRequest) return;
+        byId('checkout-items').innerHTML = q.lines.map((line: { name: string; unit_price: number; quantity: number; total: number }) => `
+          <div class="flex items-center gap-3 mb-3 pb-3 border-b border-gray-100 last:border-0">
+            <div class="flex-1 min-w-0">
+              <h4 class="text-sm font-bold text-gray-900">${escape(line.name)}</h4>
+              <p class="text-xs text-gray-600">${money(line.unit_price)} x ${line.quantity}</p>
+            </div>
+            <span class="font-medium text-gray-900">${money(line.total)}</span>
+          </div>`).join('');
         byId('checkout-subtotal').textContent = money(q.subtotal);
-        byId('checkout-shipping').textContent = q.shipping ? money(q.shipping) : 'Gratis';
-        byId('checkout-discount').textContent = '- ' + money(q.transfer_discount);
-        byId('discount-row').classList.toggle('hidden', !q.transfer_discount);
-        byId('discount-row').classList.toggle('flex', !!q.transfer_discount);
+        byId('checkout-shipping').textContent = money(q.shipping);
+        byId('checkout-discount').textContent = `- ${money(q.discount)} (${q.discount_pct}%)`;
+        byId('discount-row').classList.toggle('hidden', !q.discount);
+        byId('discount-row').classList.toggle('flex', !!q.discount);
         byId('checkout-total').textContent = money(q.total);
+        quoteReady = true;
+        updateSubmitButton();
       } catch (error) {
-        console.error(error);
+        if (current !== quoteRequest) return;
+        console.error('No se pudo calcular la cotización del pedido.', error);
+        quoteError.classList.remove('hidden');
+        updateSubmitButton();
       }
     };
 
     const updateSubmitButton = () => {
-      submitBtn.disabled = !(items.length && form.checkValidity());
+      submitBtn.disabled = !(items.length && quoteReady && form.checkValidity());
     };
     if (!items.length) submitBtn.textContent = 'Tu carrito está vacío';
 
@@ -412,13 +423,18 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
     document.addEventListener('change', (e) => {
       updateSubmitButton();
       const name = (e.target as HTMLInputElement).name;
-      if (name === 'province' || name === 'payment_method') updateTotals();
+      if (name === 'shipping_method' || name === 'payment_method') updateTotals();
     });
+    byId('retry-quote').addEventListener('click', updateTotals);
     updateSubmitButton();
     updateTotals();
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!quoteReady) {
+        quoteError.classList.remove('hidden');
+        return;
+      }
       const data = new FormData(form);
       const text = (name: string) => String(data.get(name) || '');
 
@@ -430,7 +446,6 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
           customer: {
             first_names: text('first_names'),
             last_names: text('last_names'),
-            age: parseInt(text('age'), 10),
             email: text('email'),
             phone: text('phone'),
           },
@@ -454,7 +469,9 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || '').replace(/\/v1\/?$/, '')
         }
 
         const detail = payment.method === 'transferencia'
-          ? `Transferí ${money(result.total)} al alias ${payment.alias} (${payment.holder}).`
+          ? payment.alias
+            ? `Transferí ${money(result.total)} al alias ${payment.alias} (${payment.holder}).`
+            : 'El equipo te contactará por WhatsApp para coordinar la transferencia.'
           : 'No pudimos abrir Mercado Pago. Escribinos por WhatsApp para coordinar el pago.';
         byId('success-message').textContent = `Pedido ${result.code}. ${detail} Código de consulta: ${result.access_token}`;
         byId('success-modal').classList.remove('hidden');

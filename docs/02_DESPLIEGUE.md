@@ -5,7 +5,7 @@
 - Acceso SSH al servidor Mesi (panel.com.ar)
 - Usuario con permisos para escribir en `/home/usuario/public_html/`
 - Python 3.12+ instalado en el servidor (o usar Docker)
-- Node.js 20+ para build local (o usar GitHub Actions)
+- Node.js 22.23.4+ para el build actual de Astro (o usar GitHub Actions)
 
 ## Opción A: Despliegue automático con GitHub Actions (recomendado)
 

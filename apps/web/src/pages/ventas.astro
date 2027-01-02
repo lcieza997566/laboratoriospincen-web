@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import { SITE_URL } from '@/lib/site';
 import ProductCard from '@/components/ProductCard.astro';
 
 const locale = (Astro.url.pathname.startsWith('/pt/') ? 'pt' : 'es') as 'es' | 'pt';
@@ -16,15 +17,12 @@ const t = {
     title: 'Tienda — DiptoKill-BT®',
     description: 'Compra DiptoKill-Bt® online. Biolarvicida a base de Bacillus thuringiensis israelensis para el control del mosquito Aedes aegypti.',
     heroTitle: 'Tienda en línea',
-    heroSubtitle: 'Comprá DiptoKill-Bt® y recibilo en 24-48hs en CABA y GBA.',
+    heroSubtitle: 'Comprá DiptoKill-Bt® y recibilo en todo el país por Correo Argentino.',
     cta: 'Comprar ahora',
     emptyCart: 'Tu carrito está vacío',
     cartItems: 'items en tu carrito',
     checkout: 'Finalizar compra',
     continueShopping: 'Seguir comprando',
-    ageVerify: 'Verificación de edad',
-    ageMsg: 'Para realizar compras en nuestra tienda online debés ser mayor de 18 años.',
-    confirmAge: 'Soy mayor de 18 años',
     productNotAvailable: 'Producto no disponible',
     outOfStock: 'Sin stock',
     addToCart: 'Agregar al carrito',
@@ -32,27 +30,22 @@ const t = {
     subtotal: 'Subtotal',
     shipping: 'Envío',
     total: 'Total',
-    freeShippingOver: 'Envío gratis en compras sobre $15.000',
-    shippingCabaGba: 'Envío CABA y GBA: $2.500',
-    shippingInterior: 'Envío al interior: $4.500',
-    paymentTransfer: 'Transferencia bancaria (10% descuento)',
+    volumeDiscount: '20% de descuento desde 10 unidades · 30% desde 100',
+    shippingCabaGba: 'Envío AMBA: $8.000',
+    shippingInterior: 'Envío al resto del país: $15.000',
+    paymentTransfer: 'Transferencia bancaria o pedido por WhatsApp',
     paymentMercadoPago: 'Mercado Pago (tarjetas y efectivo)',
-    ageVerified: 'Edad verificada',
-    welcomeBack: 'Bienvenido de vuelta',
   },
   pt: {
     title: 'Loja — DiptoKill-BT®',
     description: 'Compre DiptoKill-Bt® online. Biolarvicida à base de Bacillus thuringiensis israelensis para o controle do mosquito Aedes aegypti.',
     heroTitle: 'Loja online',
-    heroSubtitle: 'Compre DiptoKill-Bt® e receba em 24-48hs em CABA e GBA.',
+    heroSubtitle: 'Compre DiptoKill-Bt® e receba em todo o país pelo Correo Argentino.',
     cta: 'Comprar agora',
     emptyCart: 'Seu carrinho está vazio',
     cartItems: 'itens no seu carrinho',
     checkout: 'Finalizar compra',
     continueShopping: 'Continuar comprando',
-    ageVerify: 'Verificação de idade',
-    ageMsg: 'Para realizar compras em nossa loja online você deve ser maior de 18 anos.',
-    confirmAge: 'Sou maior de 18 anos',
     productNotAvailable: 'Produto não disponível',
     outOfStock: 'Sem estoque',
     addToCart: 'Adicionar ao carrinho',
@@ -60,13 +53,11 @@ const t = {
     subtotal: 'Subtotal',
     shipping: 'Entrega',
     total: 'Total',
-    freeShippingOver: 'Frete grátis em compras acima de R$ 300',
-    shippingCabaGba: 'Entrega CABA e GBA: R$ 50',
-    shippingInterior: 'Entrega para o interior: R$ 90',
-    paymentTransfer: 'Transferência bancária (10% desconto)',
+    volumeDiscount: '20% de desconto a partir de 10 unidades · 30% a partir de 100',
+    shippingCabaGba: 'Entrega AMBA: AR$ 8.000',
+    shippingInterior: 'Entrega para o resto do país: AR$ 15.000',
+    paymentTransfer: 'Transferência bancária ou pedido pelo WhatsApp',
     paymentMercadoPago: 'Mercado Pago (cartões e boleto)',
-    ageVerified: 'Idade verificada',
-    welcomeBack: 'Bem-vindo de volta',
   },
 }[locale];
 
@@ -74,18 +65,28 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Store',
   'name': 'Laboratorios Pincen S.A. — Tienda',
-  'url': 'https://diptokill-bt.com.ar/ventas/',
+  'url': `${SITE_URL}/ventas/`,
   'address': {
     '@type': 'PostalAddress',
-    'streetAddress': 'Calle 43 Nº 2843 esq. 129A',
-    'addressLocality': 'Ranelagh',
-    'addressRegion': 'Buenos Aires',
-    'postalCode': 'B1886BXE',
+    'streetAddress': 'Bolívar 553, Piso 4C',
+    'addressLocality': 'Buenos Aires',
+    'addressRegion': 'Ciudad Autónoma de Buenos Aires',
+    'postalCode': 'C1066',
     'addressCountry': 'AR',
   },
+  'location': {
+    '@type': 'Place',
+    'name': 'Planta de producción — Ranelagh',
+    'address': {
+      '@type': 'PostalAddress',
+      'streetAddress': 'Calle 43 Nº 2843 esq. 129A',
+      'addressLocality': 'Ranelagh',
+      'addressRegion': 'Buenos Aires',
+      'postalCode': 'B1886BXE',
+      'addressCountry': 'AR',
+    },
+  },
 };
-
-const ageVerified = false; // se resuelve en el navegador
 
 ---
 
@@ -96,27 +97,6 @@ const ageVerified = false; // se resuelve en el navegador
   structuredData={structuredData}
 >
   <Header locale={locale} currentPath={Astro.url.pathname} />
-
-  <!-- Age verification modal (if not verified) -->
-  {!ageVerified && (
-    <div id="age-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
-      <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
-        <div class="text-center">
-          <div class="w-16 h-16 rounded-full bg-primary-50 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-          <h2 class="text-xl font-bold text-gray-900 mb-2">{t.ageVerify}</h2>
-          <p class="text-gray-600 mb-6">{t.ageMsg}</h2>
-          <button
-            id="age-confirm"
-            class="w-full btn btn-primary py-3 text-sm"
-          >
-            {t.confirmAge}
-          </button>
-        </div>
-      </div>
-    </div>
-  )}
 
   <!-- Hero -->
   <section class="relative section py-20 lg:py-32 bg-gray-50">
@@ -138,18 +118,9 @@ const ageVerified = false; // se resuelve en el navegador
             {t.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-6">
-            {!ageVerified ? (
-              <button
-                id="age-confirm-hero"
-                class="w-full sm:w-auto btn btn-lg btn-primary"
-              >
-                {t.confirmAge}
-              </button>
-            ) : (
-              <a href="#productos" class="w-full sm:w-auto btn btn-lg btn-primary">
-                Ver productos →
-              </a>
-            )}
+            <a href="#productos" class="w-full sm:w-auto btn btn-lg btn-primary">
+              Ver productos →
+            </a>
             <a href="https://wa.me/5491171102222?text=Hola! Quisiera hacer un pedido de DiptoKill-Bt®" class="w-full sm:w-auto btn btn-lg btn-outline" target="_blank" rel="noopener noreferrer">
               Pedir por WhatsApp
             </a>
@@ -157,7 +128,7 @@ const ageVerified = false; // se resuelve en el navegador
           <div class="mt-6 flex items-center gap-3 text-sm text-gray-500">
             <span class="flex items-center gap-1">
               <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
-              <span>Envío 24-48hs a CABA y GBA</span>
+              <span>Envíos a todo el país por Correo Argentino</span>
             </span>
           </div>
         </div>
@@ -192,7 +163,7 @@ const ageVerified = false; // se resuelve en el navegador
           <div class="text-sm font-medium text-gray-900">{t.shippingInterior}</div>
         </div>
         <div class="p-4 rounded-lg bg-primary-50">
-          <div class="text-xs font-semibold text-primary-700 uppercase tracking-wider mb-1">{t.freeShippingOver}</div>
+          <div class="text-xs font-semibold text-primary-700 uppercase tracking-wider mb-1">{t.volumeDiscount}</div>
         </div>
       </div>
     </div>
@@ -218,8 +189,8 @@ const ageVerified = false; // se resuelve en el navegador
             id={product.id}
             name={product.name}
             description={product.shortDescription || product.description}
-            price={product.price}
-            listPrice={product.listPrice}
+            transferPrice={product.transfer_price}
+            mercadoPagoPrice={product.mercadopago_price}
             image={product.image}
             category={product.category}
             stock={product.stock}
@@ -269,34 +240,19 @@ const ageVerified = false; // se resuelve en el navegador
           </div>
           <div class="mt-6 pt-6 border-t border-gray-100">
             <div class="flex justify-between text-sm mb-2">
-              <span class="text-gray-600">{t.subtotal}</span>
+              <span class="text-gray-600">Subtotal (transferencia)</span>
               <span id="cart-subtotal" class="font-bold text-gray-900">$ 0</span>
             </div>
             <div class="flex justify-between text-sm mb-2">
               <span class="text-gray-600">{t.shipping}</span>
-              <span id="cart-shipping" class="font-bold text-gray-900">$ 2.500</span>
+              <span id="cart-shipping" class="font-bold text-gray-900">Según destino</span>
             </div>
             <div class="flex justify-between text-sm mb-4">
-              <span class="text-gray-600">{t.total}</span>
-              <span id="cart-total" class="text-lg font-bold text-primary-600">$ 0</span>
+              <span class="text-gray-600">Total final</span>
+              <span id="cart-total" class="text-lg font-bold text-primary-600">En checkout</span>
             </div>
 
-            <div class="space-y-3">
-              <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer">
-                <input type="radio" name="payment" class="mt-1" />
-                <div>
-                  <div class="text-sm font-medium text-gray-900">{t.paymentTransfer}</div>
-                  <div class="text-xs text-gray-500">10% de descuento aplicado automáticamente</div>
-                </div>
-              </label>
-              <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer">
-                <input type="radio" name="payment" class="mt-1" />
-                <div>
-                  <div class="text-sm font-medium text-gray-900">{t.paymentMercadoPago}</div>
-                  <div class="text-xs text-gray-500">Tarjetas de crédito, débito y efectivo</div>
-                </div>
-              </label>
-            </div>
+            <p class="text-xs text-gray-500 mb-4">Elegí transferencia/WhatsApp o Mercado Pago y tu zona de envío en el checkout. Los descuentos por cantidad se calculan automáticamente.</p>
 
             <button
               id="checkout-button"
@@ -323,21 +279,6 @@ const ageVerified = false; // se resuelve en el navegador
   <Footer locale={locale} />
 
   <script>
-    // Age verification
-    const ageModal = document.getElementById('age-modal');
-    const ageConfirm = document.getElementById('age-confirm');
-    const ageConfirmHero = document.getElementById('age-confirm-hero');
-
-    function verifyAge() {
-      localStorage.setItem('diptokill-age-verified', 'true');
-      if (ageModal) ageModal.classList.add('hidden');
-    }
-
-    if (localStorage.getItem('diptokill-age-verified') === 'true' && ageModal) ageModal.classList.add('hidden');
-
-    if (ageConfirm) ageConfirm.addEventListener('click', verifyAge);
-    if (ageConfirmHero) ageConfirmHero.addEventListener('click', verifyAge);
-
     // Cart sidebar
     const cartToggle = document.getElementById('cart-toggle');
     const cartSidebar = document.getElementById('cart-sidebar');
@@ -390,8 +331,8 @@ const ageVerified = false; // se resuelve en el navegador
       if (cart.length === 0) {
         container.innerHTML = '';
         if (subtotalEl) subtotalEl.textContent = '$ 0';
-        if (shippingEl) shippingEl.textContent = '$ 2.500';
-        if (totalEl) totalEl.textContent = '$ 0';
+        if (shippingEl) shippingEl.textContent = 'Según destino';
+        if (totalEl) totalEl.textContent = 'En checkout';
         if (checkoutBtn) checkoutBtn.disabled = true;
         return;
       }
@@ -404,7 +345,7 @@ const ageVerified = false; // se resuelve en el navegador
             <img src="${item.image || '/images/og-default.jpg'}" alt="${item.name}" class="w-12 h-12 object-cover rounded-lg">
             <div class="flex-1 min-w-0">
               <h4 class="text-sm font-bold text-gray-900 line-clamp-1">${item.name}</h4>
-              <p class="text-xs text-gray-600">$ ${item.price.toLocaleString()} c/u</p>
+              <p class="text-xs text-gray-600">Transferencia: $ ${item.price.toLocaleString()} c/u</p>
               <div class="flex items-center gap-2 mt-1">
                 <button class="qty-btn w-6 h-6 rounded border border-gray-200 text-gray-600 hover:bg-gray-50" data-action="decrease" data-id="${item.id}">−</button>
                 <span class="w-4 text-center text-xs font-medium">${item.quantity}</span>
@@ -418,12 +359,9 @@ const ageVerified = false; // se resuelve en el navegador
         `;
       }).join('');
 
-      const shipping = subtotal >= 15000 ? 0 : 2500;
-      const total = subtotal + shipping;
-
       if (subtotalEl) subtotalEl.textContent = '$ ' + subtotal.toLocaleString();
-      if (shippingEl) shippingEl.textContent = shipping === 0 ? 'Gratis' : '$ ' + shipping.toLocaleString();
-      if (totalEl) totalEl.textContent = '$ ' + total.toLocaleString();
+      if (shippingEl) shippingEl.textContent = 'Según destino';
+      if (totalEl) totalEl.textContent = 'En checkout';
       if (checkoutBtn) checkoutBtn.disabled = false;
 
       // Quantity buttons

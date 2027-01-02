@@ -6,9 +6,9 @@ Sitio institucional y e-commerce de **Laboratorios Pincen S.A.** — empresa de 
 
 | Componente | Tecnología | Dónde se hostea |
 |------------|------------|-----------------|
-| Frontend institucional | Astro 4 (SSG) | **Vercel** (Static) |
+| Frontend institucional | Astro 7 (SSG) | **Vercel** (Static) |
 | API | FastAPI (Python) | **Railway** o **Render** (Serverless) |
-| Base de datos | PostgreSQL | **Railway Postgres** o **Render PostgreSQL** |
+| Base de datos | SQLite | Archivo dentro de un volumen persistente de Railway |
 | Pagos | Mercado Pago Checkout Pro | Externo |
 | Despliegue frontend | Git push → Vercel | Automático |
 | Despliegue API | Git push → Railway/Render | Automático |
@@ -18,23 +18,13 @@ Sitio institucional y e-commerce de **Laboratorios Pincen S.A.** — empresa de 
 ```
 laboratoriospincen-web/
 ├── apps/web/           # Astro (sitio institucional + frontend e-commerce)
-├── api/                # API FastAPI (desplegar en Railway/Render)
-│   ├── main.py         # App FastAPI principal (uvicorn)
-│   ├── index.py        # Handler para Vercel Python (fallback)
-│   ├── Dockerfile      # Docker para Railway/Render
-│   ├── Procfile        # Para Render y plataformas similares
-│   ├── railway.toml    # Configuración de Railway
+├── apps/api/           # API FastAPI activa (desplegar en Railway)
+│   ├── Dockerfile
 │   ├── requirements.txt
-│   ├── settings.py
-│   ├── db.py
-│   ├── models.py
-│   ├── catalog.py
-│   ├── orders.py
-│   ├── mercadopago.py
-│   ├── notify.py
-│   ├── validation.py
-│   └── .env.example
+│   └── app/            # Rutas, modelos, pagos y notificaciones
+├── api/                # Implementación anterior; no usar para el servicio actual
 ├── vercel.json         # Configuración de despliegue en Vercel
+├── package-lock.json   # Dependencias npm reproducibles y auditadas
 ├── vercel.env.example  # Variables de entorno para Vercel
 ├── docker-compose.yml  # Desarrollo local (PostgreSQL, pgAdmin, Plausible)
 ├── docs/               # Documentación (01-08)
@@ -47,8 +37,8 @@ laboratoriospincen-web/
 ### Frontend (Vercel)
 Ver [docs/06_DESPLIEGUE_VERCEL.md](docs/06_DESPLIEGUE_VERCEL.md)
 
-### API (Railway/Render)
-Ver [docs/08_DESPLIEGUE_API_RAILWAY.md](docs/08_DESPLIEGUE_API_RAILWAY.md)
+### API (Railway)
+Ver [apps/api/README.md](apps/api/README.md) y [docs/08_DESPLIEGUE_API_RAILWAY.md](docs/08_DESPLIEGUE_API_RAILWAY.md)
 
 ## 🔑 Variables de entorno
 
@@ -61,6 +51,11 @@ Ver `api/.env.example`
 ## 🧪 Verificación
 
 ```bash
+# Instalar exactamente las dependencias del lockfile
+npm ci
+npm audit
+npm run build:web
+
 # Health check de la API (en Railway/Render)
 curl https://tu-api.up.railway.app/health
 

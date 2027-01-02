@@ -26,34 +26,57 @@ apps/api/
 └── .env                 # Variables reales (no commitear)
 ```
 
-## Variables de entorno (.env)
+## Variables de entorno
 
-Copiar `.env.example` a `.env` y completar:
+En Railway, configurar estos valores en **Service → Variables**. No guardar contraseñas ni tokens en Git.
 
 ```
-# Base de datos
-DATABASE_URL=postgresql+psycopg2://pincen:pincen_dev_change_me@localhost:5432/diptokill
+# SQLite debe quedar dentro del punto de montaje del volumen persistente.
+# Reemplazar /app/data por el Mount Path real del volumen en Railway.
+DATABASE_URL=sqlite:////app/data/diptokill.db
 
 # Seguridad
-APP_API_KEY=tu_clave_api_secreta
-ADMIN_API_KEY=tu_clave_admin_secreta
+APP_API_KEY=(clave pública usada por la tienda)
+ADMIN_API_KEY=(clave privada para endpoints administrativos heredados)
 
 # Mercado Pago
-MP_ACCESS_TOKEN=tu_access_token_de_mercadopago
-MP_WEBHOOK_SECRET=tu_webhook_secret
+MP_ACCESS_TOKEN=(token de producción solo después de aprobar el lanzamiento)
+MP_WEBHOOK_SECRET=(secreto del webhook)
 
-# WhatsApp
+# Alertas por email
+SMTP_HOST=(servidor SMTP del proveedor de correo)
+SMTP_PORT=587
+SMTP_USER=(cuenta SMTP)
+SMTP_PASSWORD=(contraseña de aplicación SMTP)
+SMTP_FROM=(remitente autorizado por el proveedor)
+ORDER_NOTIFICATION_EMAIL=info@laboratoriospincen.com.ar
+
+# Tablero interno; no reutilizar la contraseña expuesta en el chat.
+DASHBOARD_USERNAME=lcieza@diptokill-bt.com.ar
+DASHBOARD_PASSWORD=(clave nueva de al menos 16 caracteres)
+DASHBOARD_SESSION_SECRET=(secreto aleatorio de al menos 32 caracteres)
+
+# Mantener false hasta aprobar el lanzamiento.
+STORE_SALES_ENABLED=false
+
+# Contacto
 WHATSAPP_NUMBER=5491171102222
 
 # Empresa
 COMPANY_NAME=Laboratorios Pincen S.A.
 COMPANY_CUIT=30-70923985-2
-PAYMENT_ALIAS=tu_alias_mercadopago
+PAYMENT_ALIAS=(alias bancario, si se informa transferencia directa)
 
 # URLs
-PUBLIC_BASE_URL=https://diptokill-bt.com.ar
-PRIVACY_VERSION=1.0
+PUBLIC_BASE_URL=https://institucional.laboratoriospincen.com.ar
+API_BASE_URL=https://diptokill-api-production.up.railway.app
 ```
+
+Para obtener el punto de montaje, abrí el proyecto de Railway, seleccioná el servicio de la API y entrá en **Volumes**. Abrí el volumen conectado y copiá el **Mount Path** de su configuración (no supongas que es `/app/data`). El archivo SQLite debe quedar dentro de esa ruta. Si el servicio aún no tiene un volumen, agregá uno antes de cambiar `DATABASE_URL`; cambiar la ruta puede hacer que la API abra una base nueva en vez de la actual.
+
+El tablero se publica en `https://diptokill-api-production.up.railway.app/admin`. Requiere `DASHBOARD_PASSWORD` y `DASHBOARD_SESSION_SECRET`. El botón **Probar email** valida el envío desde la API. Las ventas quedan bloqueadas mientras `STORE_SALES_ENABLED=false`.
+
+Las credenciales y la documentación oficial de PAQ.AR son necesarias para generar etiquetas por API; mientras tanto, el tablero permite cargar manualmente el seguimiento.
 
 ## Comandos
 
@@ -97,6 +120,7 @@ curl http://localhost:8000/health
 | POST | `/admin/orders/{code}/anonymize` | Supresión de datos (Ley 25.326) | ADMIN_API_KEY |
 | GET | `/admin/orders.csv` | Exportar CSV pedidos | ADMIN_API_KEY |
 | GET | `/admin/funnel` | Embudo de compra | ADMIN_API_KEY |
+| GET | `/admin` | Tablero interno con sesión segura | Usuario y clave |
 
 ## Despliegue en Mesi
 

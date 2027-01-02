@@ -1,0 +1,68 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+
+const pages = {
+  exito: {
+    title: 'Pago aprobado — DiptoKill-BT®',
+    heading: 'Pago aprobado',
+    message: 'Mercado Pago informó que el pago fue aprobado. El pedido se actualizará al recibir la confirmación.',
+  },
+  pendiente: {
+    title: 'Pago pendiente — DiptoKill-BT®',
+    heading: 'Pago pendiente',
+    message: 'Mercado Pago todavía está procesando el pago. Podés consultar el estado actualizado de tu pedido.',
+  },
+  error: {
+    title: 'Pago no completado — DiptoKill-BT®',
+    heading: 'No se completó el pago',
+    message: 'No se pudo completar el pago. Podés volver a la tienda o consultar tu pedido.',
+  },
+};
+
+export function getStaticPaths() {
+  return ['exito', 'pendiente', 'error'].map((estado) => ({ params: { estado } }));
+}
+
+const estado = Astro.params.estado as keyof typeof pages;
+const page = pages[estado];
+---
+
+<BaseLayout title={page.title} description={page.message}>
+  <Header locale="es" currentPath={Astro.url.pathname} />
+
+  <section class="section flex flex-1 items-center">
+    <div class="container-custom w-full max-w-2xl text-center">
+      <div class="card p-8 sm:p-12">
+        <h1 class="text-white">{page.heading}</h1>
+        <p class="mt-4 text-navy-300">{page.message}</p>
+        <p id="order-code" class="mt-4 font-semibold text-white" aria-live="polite"></p>
+        <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <a href="/pedido/" class="btn btn-primary">Consultar pedido</a>
+          <a href="/ventas/" class="btn btn-secondary">Volver a la tienda</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer locale="es" />
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const orderCode = params.get('pedido');
+    const orderCodeElement = document.getElementById('order-code');
+
+    if (orderCodeElement && orderCode) {
+      orderCodeElement.textContent = `Pedido: ${orderCode}`;
+    }
+
+    const storedOrder = sessionStorage.getItem('diptokill-last-order');
+    if (storedOrder && orderCode) {
+      const order = JSON.parse(storedOrder);
+      if (order.code === orderCode && order.access_token) {
+        window.location.replace('/pedido/');
+      }
+    }
+  </script>
+</BaseLayout>

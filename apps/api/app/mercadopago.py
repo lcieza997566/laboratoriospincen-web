@@ -17,20 +17,34 @@ class MercadoPagoError(Exception):
 class MercadoPagoClient:
     def __init__(self, s: Settings):
         self.access_token = s.mp_access_token
+        self.public_base_url = s.public_base_url.rstrip("/")
+        self.api_base_url = s.api_base_url.rstrip("/")
         self.base_url = "https://api.mercadopago.com"
 
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.access_token}", "Content-Type": "application/json"}
 
     def create_preference(self, order: Order) -> dict[str, Any]:
+        subtotal = int(getattr(order, "subtotal", sum(i.unit_price * i.quantity for i in order.items)))
+        discount = int(getattr(order, "discount", 0))
+        discounted_subtotal = subtotal - discount
+        base_totals = [i.unit_price * i.quantity for i in order.items]
+        discounted_totals = [
+            total * discounted_subtotal // subtotal if subtotal else total
+            for total in base_totals
+        ]
+        remainder = discounted_subtotal - sum(discounted_totals)
+        for index in range(remainder):
+            discounted_totals[index] += 1
+
         items = [
             {
-                "title": i.name[:120],
-                "quantity": i.quantity,
-                "unit_price": i.unit_price,
+                "title": f"{item.name} ({item.quantity} un.)"[:120],
+                "quantity": 1,
+                "unit_price": discounted_total,
                 "currency_id": "ARS",
             }
-            for i in order.items
+            for item, discounted_total in zip(order.items, discounted_totals)
         ]
         # Shipping cost as separate item if not free
         if order.shipping > 0:
@@ -44,11 +58,11 @@ class MercadoPagoClient:
         payload = {
             "items": items,
             "external_reference": order.code,
-            "notification_url": f"{s.public_base_url}/webhooks/mercadopago",
+            "notification_url": f"{self.api_base_url}/webhooks/mercadopago",
             "back_urls": {
-                "success": f"{s.public_base_url}/pago/exito?pedido={order.code}",
-                "pending": f"{s.public_base_url}/pago/pendiente?pedido={order.code}",
-                "failure": f"{s.public_base_url}/pago/error?pedido={order.code}",
+                "success": f"{self.public_base_url}/pago/exito?pedido={order.code}",
+                "pending": f"{self.public_base_url}/pago/pendiente?pedido={order.code}",
+                "failure": f"{self.public_base_url}/pago/error?pedido={order.code}",
             },
             "auto_return": "approved",
             "statement_descriptor": "DIPTOKILLBT",

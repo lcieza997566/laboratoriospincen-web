@@ -12,22 +12,23 @@ const t = {
     description: 'Investigación en genética, epigenética, proteómica y terapia génica de Laboratorios Pincen.',
     heroTitle: 'Líneas de Investigación',
     heroSubtitle: 'Transformando Ciencia en Progreso.',
+    currentLinesBtn: 'Ver líneas actuales',
     diptokill: {
       title: 'DiptoKill — Dengue',
       desc: 'Control del mosquito Aedes aegypti con Bacillus thuringiensis israelensis.',
-      link: `/${locale}/diptokill-bt/`,
+      link: `${base}/diptokill-bt/`,
       btn: 'Ver DiptoKill-BT',
     },
     aging: {
       title: 'Aging Research',
       desc: 'Soluciones al envejecimiento mediante reprogramación celular parcial.',
-      link: `/${locale}/aging/`,
+      link: `${base}/aging/`,
       btn: 'Ver Aging',
     },
     bioterio: {
       title: 'Bioterio — Servicios',
       desc: 'Servicios de investigación con animales para salud y medio ambiente.',
-      link: `/${locale}/facilities/`,
+      link: `${base}/facilities/`,
       btn: 'Ver Facilities',
     },
     renova: {
@@ -43,22 +44,23 @@ const t = {
     description: 'Pesquisa em genética, epigenética, proteômica e terapia gênica de Laboratorios Pincen.',
     heroTitle: 'Linhas de Pesquisa',
     heroSubtitle: 'Transformando Ciência em Progresso.',
+    currentLinesBtn: 'Ver linhas atuais',
     diptokill: {
       title: 'DiptoKill — Dengue',
       desc: 'Controle do mosquito Aedes aegypti com Bacillus thuringiensis israelensis.',
-      link: `/${locale}/diptokill-bt/`,
+      link: `${base}/diptokill-bt/`,
       btn: 'Ver DiptoKill-BT',
     },
     aging: {
       title: 'Pesquisa em Envelhecimento',
       desc: 'Soluções para o envelhecimento por reprogramação celular parcial.',
-      link: `/${locale}/aging/`,
+      link: `${base}/aging/`,
       btn: 'Ver Aging',
     },
     bioterio: {
       title: 'Biotério — Serviços',
       desc: 'Serviços de pesquisa com animais para saúde e meio ambiente.',
-      link: `/${locale}/facilities/`,
+      link: `${base}/facilities/`,
       btn: 'Ver Facilities',
     },
     renova: {
@@ -84,7 +86,7 @@ const structuredData = {
   ],
 };
 
-const heroImage = '/images/4181d683722dd1371e314368643f80a0_964x642_fit.jpg';
+const heroImage = '/images/research-cell-culture-3d.jpg';
 ---
 
 <BaseLayout
@@ -96,45 +98,45 @@ const heroImage = '/images/4181d683722dd1371e314368643f80a0_964x642_fit.jpg';
 >
   <Header locale={locale} currentPath={Astro.url.pathname} />
 
-  <section class="relative section py-20 lg:py-32">
+  <section class="relative section bg-gradient-navy py-20 lg:py-32 text-white">
     <div class="container-custom">
       <div class="grid lg:grid-cols-2 gap-12 items-center">
         <div class="space-y-6 animate-slide-up">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-semibold tracking-wide uppercase border border-primary-100">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-500/15 text-primary-200 text-xs font-semibold tracking-wide uppercase border border-primary-400/30">
             Investigación
           </span>
           <h1 class="text-4xl md:text-5xl font-display font-bold text-white text-balance leading-[1.1]">
             {t.heroTitle}
           </h1>
-          <p class="text-lg md:text-xl text-navy-300 max-w-lg leading-relaxed">
+          <p class="text-lg md:text-xl text-navy-200 max-w-lg leading-relaxed">
             {t.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-6">
-            <a href={`${base}/diptokill-bt/`} class="w-full sm:w-auto btn btn-lg btn-primary">
-              {t.diptokill.btn} →
+            <a href={`${base}/lineas-actuales/`} class="w-full sm:w-auto btn btn-lg btn-primary">
+              {t.currentLinesBtn} →
             </a>
           </div>
         </div>
 
-        <div class="relative animate-scale-in" style="animation-delay: 100ms;">
+        <figure class="relative animate-scale-in" style="animation-delay: 100ms;">
           <div class="aspect-video rounded-2xl overflow-hidden shadow-premium border border-navy-800/50 group">
             <img
               src={heroImage}
-              alt="Investigación Pincen"
+              alt="Microscopio de laboratorio utilizado para investigación biotecnológica"
               width={800}
               height={450}
               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
           </div>
-        </div>
+        </figure>
       </div>
     </div>
   </section>
 
   <!-- Lines -->
-  <section class="section bg-surface-50">
+  <section class="section bg-navy-900 text-white">
     <div class="container-custom">
       <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
