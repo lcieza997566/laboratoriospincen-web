@@ -57,7 +57,7 @@ const footerLinks = [
 
 const socials = [
   { href: 'https://wa.me/5491171102222', label: 'WhatsApp', icon: 'whatsapp', external: true },
-  { href: 'mailto:info@laboratoriospincen.com.ar', label: 'Email', icon: 'mail', external: true },
+  { href: 'mailto:info@laboratoriospincen.com.ar?subject=contacto%20via%20Web', label: 'Email', icon: 'mail' },
 ];
 ---
 
@@ -124,7 +124,7 @@ const socials = [
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" strokeLinecap="round" strokeLinejoin="round"/>
               <polyline points="22,6 12,13 2,6" />
             </svg>
-            <a href={`mailto:${t.email}`} class="text-white hover:text-primary-500 transition-colors">{t.email}</a>
+            <a href={`mailto:${t.email}?subject=contacto%20via%20Web`} class="text-white hover:text-primary-500 transition-colors">{t.email}</a>
           </li>
         </ul>
       </div>

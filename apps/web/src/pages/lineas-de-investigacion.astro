@@ -13,6 +13,7 @@ const t = {
     heroTitle: 'Líneas de Investigación',
     heroSubtitle: 'Transformando Ciencia en Progreso.',
     currentLinesBtn: 'Ver líneas actuales',
+    imageNote: 'Imagen de referencia; no corresponde a experimentos de Laboratorios Pincen.',
     diptokill: {
       title: 'DiptoKill — Dengue',
       desc: 'Control del mosquito Aedes aegypti con Bacillus thuringiensis israelensis.',
@@ -45,6 +46,7 @@ const t = {
     heroTitle: 'Linhas de Pesquisa',
     heroSubtitle: 'Transformando Ciência em Progresso.',
     currentLinesBtn: 'Ver linhas atuais',
+    imageNote: 'Imagem de referência; não corresponde a experimentos da Laboratorios Pincen.',
     diptokill: {
       title: 'DiptoKill — Dengue',
       desc: 'Controle do mosquito Aedes aegypti com Bacillus thuringiensis israelensis.',
@@ -122,7 +124,7 @@ const heroImage = '/images/research-cell-culture-3d.jpg';
           <div class="aspect-video rounded-2xl overflow-hidden shadow-premium border border-navy-800/50 group">
             <img
               src={heroImage}
-              alt="Micrografía de cultivo celular tridimensional con y sin HGF, imagen ilustrativa de investigación biomédica"
+              alt="Micrografía fluorescente de células con núcleos azules y violetas"
               width={800}
               height={450}
               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -131,19 +133,7 @@ const heroImage = '/images/research-cell-culture-3d.jpg';
             />
           </div>
           <figcaption class="mt-3 text-xs text-navy-200 leading-relaxed">
-            Imagen ilustrativa, no corresponde a experimentos de Laboratorios Pincen.
-            “<a
-              href="https://commons.wikimedia.org/wiki/File:Branching_morphogenesis_in_3D_cell_culture.jpg"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="underline hover:text-white"
-            >Branching morphogenesis in 3D cell culture</a>” por Timisstuck, bajo licencia
-            <a
-              href="https://creativecommons.org/licenses/by-sa/4.0/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="underline hover:text-white"
-            >CC BY-SA 4.0</a>.
+            {t.imageNote}
           </figcaption>
         </figure>
       </div>

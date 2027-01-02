@@ -16,7 +16,7 @@ const t = {
     bioterioDesc: 'Instalaciones para investigación avanzada con animales, con protocolos de bienestar y bioseguridad.',
     fermentacion: 'Fermentaciones industriales',
     fermentacionDesc: 'Reactores y fermentadores para producción escalable de biolarvicidas y material genético.',
-    fotoNota: 'Imagen ilustrativa; no corresponde a Laboratorios Pincen',
+    fotoNota: 'Imágenes de referencia; no corresponden a instalaciones de Laboratorios Pincen.',
   },
   pt: {
     title: 'Facilities — Instalações Industriais',
@@ -29,7 +29,7 @@ const t = {
     bioterioDesc: 'Instalações para pesquisa avançada com animais, com protocolos de bem-estar e biossegurança.',
     fermentacion: 'Fermentações industriais',
     fermentacionDesc: 'Reatores e fermentadores para produção escalável de biolarvicidas e material genético.',
-    fotoNota: 'Imagem ilustrativa; não corresponde aos Laboratorios Pincen',
+    fotoNota: 'Imagens de referência; não correspondem às instalações da Laboratorios Pincen.',
   },
 }[locale];
 
@@ -74,87 +74,80 @@ const heroImage = '/images/plataforma_reactores.png';
           </p>
         </div>
 
-        <div class="grid h-[660px] grid-cols-2 grid-rows-3 gap-3 sm:h-[720px] lg:h-[520px] lg:grid-cols-3 lg:grid-rows-2 animate-scale-in" style="animation-delay: 100ms;">
-          <figure class="group relative row-span-2 overflow-hidden rounded-2xl border border-white/10 shadow-premium">
-            <img
-              src="/images/facilities-biorreactores.jpg"
-              alt="Biorreactores industriales de acero inoxidable en la planta de Ranelagh"
-              width={800}
-              height={960}
-              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="eager"
-              decoding="async"
-            />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-4 pb-4 pt-10 text-sm font-medium text-white">
-              Biorreactores industriales
-            </figcaption>
-          </figure>
-          <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
-            <img
-              src="/images/facilities-turbinas-rushtom.jpg"
-              alt="Turbina mezcladora dentro de un reactor"
-              width={320}
-              height={480}
-              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-8 text-xs font-medium text-white">
-              Mezcla y agitación
-            </figcaption>
-          </figure>
-          <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
-            <img
-              src="/images/plataforma_reactores.png"
-              alt="Plataforma de reactores y fermentadores"
-              width={340}
-              height={201}
-              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-8 text-xs font-medium text-white">
-              Planta de producción
-            </figcaption>
-          </figure>
-          <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
-            <img
-              src="/images/facilities-cultivo-in-vitro.jpg"
-              alt="Científica examinando un matraz de cultivo celular con un microscopio; imagen ilustrativa"
-              width={1000}
-              height={1250}
-              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-10 text-xs font-medium text-white">
-              <span class="block">{t.cultivo}</span>
-              <span class="block text-[10px] font-normal leading-tight text-navy-200">
-                {t.fotoNota} ·
-                <a href="https://commons.wikimedia.org/wiki/File:Scientist_checks_cell_culture_flask_on_microscope.jpg" target="_blank" rel="noopener noreferrer" class="underline">Peter Saxon</a> ·
-                <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" class="underline">CC BY-SA 4.0</a>
-              </span>
-            </figcaption>
-          </figure>
-          <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
-            <img
-              src="/images/facilities-bioterio.jpg"
-              alt="Sala de alojamiento de animales de investigación en un bioterio; imagen ilustrativa"
-              width={1280}
-              height={960}
-              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-10 text-xs font-medium text-white">
-              <span class="block">{t.bioterio}</span>
-              <span class="block text-[10px] font-normal leading-tight text-navy-200">
-                {t.fotoNota} ·
-                <a href="https://commons.wikimedia.org/wiki/File:Lab_rats_in_animal_holding_facility.jpg" target="_blank" rel="noopener noreferrer" class="underline">Pachipachikoko</a> ·
-                <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" class="underline">CC BY-SA 4.0</a>
-              </span>
-            </figcaption>
-          </figure>
+        <div class="animate-scale-in" style="animation-delay: 100ms;">
+          <div class="grid h-[660px] grid-cols-2 grid-rows-3 gap-3 sm:h-[720px] lg:h-[520px] lg:grid-cols-3 lg:grid-rows-2">
+            <figure class="group relative row-span-2 overflow-hidden rounded-2xl border border-white/10 shadow-premium">
+              <img
+                src="/images/facilities-biorreactores.jpg"
+                alt="Biorreactores industriales de acero inoxidable en la planta de Ranelagh"
+                width={800}
+                height={960}
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="eager"
+                decoding="async"
+              />
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-4 pb-4 pt-10 text-sm font-medium text-white">
+                Biorreactores industriales
+              </figcaption>
+            </figure>
+            <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
+              <img
+                src="/images/facilities-turbinas-rushtom.jpg"
+                alt="Turbina mezcladora dentro de un reactor"
+                width={320}
+                height={480}
+                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-8 text-xs font-medium text-white">
+                Mezcla y agitación
+              </figcaption>
+            </figure>
+            <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
+              <img
+                src="/images/plataforma_reactores.png"
+                alt="Plataforma de reactores y fermentadores"
+                width={340}
+                height={201}
+                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-8 text-xs font-medium text-white">
+                Planta de producción
+              </figcaption>
+            </figure>
+            <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
+              <img
+                src="/images/facilities-cultivo-in-vitro.jpg"
+                alt="Pipeta dispensando líquido en una placa de laboratorio"
+                width={900}
+                height={600}
+                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-8 text-xs font-medium text-white">
+                {t.cultivo}
+              </figcaption>
+            </figure>
+            <figure class="group relative overflow-hidden rounded-2xl border border-white/10 shadow-premium">
+              <img
+                src="/images/facilities-bioterio.jpg"
+                alt="Rata doméstica de pelaje gris y blanco sobre un fondo oscuro"
+                width={900}
+                height={1350}
+                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent px-3 pb-3 pt-8 text-xs font-medium text-white">
+                {t.bioterio}
+              </figcaption>
+            </figure>
+          </div>
+          <p class="mt-3 text-xs text-navy-300">{t.fotoNota}</p>
         </div>
       </div>
     </div>
