@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=str(ENV_PATH), env_file_encoding="utf-8", extra="ignore")
 
     # --- Base de datos ---
-    database_url: str = Field(default="sqlite+aiosqlite:///./diptokill.db")
+    database_url: str = Field(default="sqlite:///./diptokill.db")
 
     # --- Seguridad API ---
     app_api_key: str = Field(default="")
