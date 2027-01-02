@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     api_base_url: str = Field(default="https://diptokill-api-production.up.railway.app")
 
     # --- Privacidad ---
-    privacy_version: str = Field(default="1.0")
+    privacy_version: str = Field(default="1.1")
 
     # --- Email (notificaciones) ---
     smtp_host: str = Field(default="")

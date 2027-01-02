@@ -17,8 +17,6 @@ const t = {
     lastName: 'Apellido',
     email: 'Email',
     phone: 'Teléfono / WhatsApp',
-    age: 'Edad',
-    ageHelp: 'Debés ser mayor de 18 años para comprar.',
     addressTitle: 'Dirección de entrega',
     street: 'Calle y número',
     city: 'Localidad',
@@ -38,7 +36,6 @@ const t = {
     privacyLabel: 'Acepto los términos y condiciones y la política de privacidad.',
     privacyLink: 'Términos y Condiciones',
     privacyLink2: 'Política de Privacidad',
-    ageVerify: 'Verifico que soy mayor de 18 años.',
     submitBtn: 'Finalizar compra',
     submitting: 'Procesando...',
     success: '¡Pedido realizado!',
@@ -60,8 +57,6 @@ const t = {
     lastName: 'Sobrenome',
     email: 'Email',
     phone: 'Telefone / WhatsApp',
-    age: 'Idade',
-    ageHelp: 'Você deve ser maior de 18 anos para comprar.',
     addressTitle: 'Endereço de entrega',
     street: 'Rua e número',
     city: 'Cidade',
@@ -81,7 +76,6 @@ const t = {
     privacyLabel: 'Aceito os termos e condições e a política de privacidade.',
     privacyLink: 'Termos e Condições',
     privacyLink2: 'Política de Privacidade',
-    ageVerify: 'Declaro que sou maior de 18 anos.',
     submitBtn: 'Finalizar compra',
     submitting: 'Processando...',
     success: 'Pedido realizado!',
@@ -120,21 +114,6 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
 >
   <Header locale={locale} currentPath={Astro.url.pathname} />
 
-  <div id="age-modal-checkout" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80">
-      <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
-        <div class="text-center">
-          <h2 class="text-xl font-bold text-gray-900 mb-2">Verificación de edad</h2>
-          <p class="text-gray-600 mb-6">Debés ser mayor de 18 años para completar tu compra.</p>
-          <button
-            id="age-confirm-checkout"
-            class="w-full btn btn-primary py-3 text-sm"
-          >
-            Soy mayor de 18 años
-          </button>
-        </div>
-      </div>
-    </div>
-
   <section class="section py-20">
     <div class="container-custom">
       <div class="grid lg:grid-cols-3 gap-12">
@@ -167,11 +146,6 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
                 <div>
                   <label class="label" for="phone">{t.phone}</label>
                   <input type="tel" name="phone" id="phone" class="input" required placeholder="+54 9 11 2233 4455" />
-                </div>
-                <div>
-                  <label class="label" for="age">{t.age}</label>
-                  <input type="number" name="age" id="age" class="input" min="18" max="120" required placeholder="30" />
-                  <p class="text-xs text-gray-500 mt-1">{t.ageHelp}</p>
                 </div>
               </div>
             </div>
@@ -232,12 +206,6 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
                   {' y '}
                   <a href={`${apiOrigin}/privacidad`} class="text-primary-600 hover:underline" target="_blank" rel="noopener noreferrer">{t.privacyLink2}</a>
                 </div>
-              </div>
-            </div>
-            <div class="flex items-start gap-3 p-4 rounded-lg border border-gray-200 bg-primary-50">
-              <input type="checkbox" name="age_verified" id="age_verified" form="checkout-form" required class="mt-1" />
-              <div>
-                <label for="age_verified" class="text-sm font-medium text-gray-900">{t.ageVerify}</label>
               </div>
             </div>
           </div>
@@ -360,14 +328,6 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
     const cart: CartItem[] = JSON.parse(localStorage.getItem('diptokill-cart') || '[]');
     const items = cart.map((item) => ({ product_id: item.id, quantity: item.quantity }));
 
-    // Verificación de edad
-    const ageModal = byId('age-modal-checkout');
-    if (localStorage.getItem('diptokill-age-verified') !== 'true') ageModal.classList.remove('hidden');
-    byId('age-confirm-checkout').addEventListener('click', () => {
-      localStorage.setItem('diptokill-age-verified', 'true');
-      ageModal.classList.add('hidden');
-    });
-
     byId('checkout-items').innerHTML = cart.map((item) => `
       <div class="flex items-center gap-3 mb-3 pb-3 border-b border-gray-100 last:border-0">
         <div class="flex-1 min-w-0">
@@ -458,7 +418,6 @@ const apiOrigin = (import.meta.env.PUBLIC_API_URL || 'https://diptokill-api-prod
           customer: {
             first_names: text('first_names'),
             last_names: text('last_names'),
-            age: parseInt(text('age'), 10),
             email: text('email'),
             phone: text('phone'),
           },

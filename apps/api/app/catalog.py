@@ -49,7 +49,7 @@ def load_catalog() -> dict[str, Any]:
                 "price": 8500,
                 "list_price": 9500,
                 "category": "biolarvicidas",
-                "stock": 500,
+                "stock": 5000,
                 "active": True,
             },
         ],

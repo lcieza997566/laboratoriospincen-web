@@ -29,9 +29,9 @@ from .validation import PROVINCES
 
 
 PRIVACY_TEXT = (
-    "Los datos que ingresás (nombre y apellido, edad, domicilio, email y teléfono) serán tratados por {company} (CUIT {cuit}), "
+    "Los datos que ingresás (nombre y apellido, domicilio, email y teléfono) serán tratados por {company} (CUIT {cuit}), "
     "responsable de la base de datos, con la única finalidad de gestionar tu pedido, el envío y la atención posterior. "
-    "Pedimos la edad para verificar que sos mayor de 18 años. No cedemos tus datos a terceros salvo el correo/mensajería "
+    "No cedemos tus datos a terceros salvo el correo/mensajería "
     "necesarios para entregarte el producto. Podés solicitar el acceso, la rectificación o la supresión de tus datos "
     "escribiendo a la empresa. La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326, "
     "atiende las denuncias y reclamos por incumplimiento de las normas de protección de datos personales."
@@ -221,7 +221,7 @@ def legal_css():
 class CustomerIn(BaseModel):
     first_names: str
     last_names: str
-    age: int
+    age: int | None = None
     email: str
     phone: str
 

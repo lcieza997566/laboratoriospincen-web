@@ -23,9 +23,6 @@ const t = {
     cartItems: 'items en tu carrito',
     checkout: 'Finalizar compra',
     continueShopping: 'Seguir comprando',
-    ageVerify: 'Verificación de edad',
-    ageMsg: 'Para realizar compras en nuestra tienda online debés ser mayor de 18 años.',
-    confirmAge: 'Soy mayor de 18 años',
     productNotAvailable: 'Producto no disponible',
     outOfStock: 'Sin stock',
     addToCart: 'Agregar al carrito',
@@ -38,8 +35,6 @@ const t = {
     shippingInterior: 'Envío al interior: $4.500 (gratis desde $25.000)',
     paymentTransfer: 'Transferencia bancaria (10% descuento)',
     paymentMercadoPago: 'Mercado Pago (tarjetas y efectivo)',
-    ageVerified: 'Edad verificada',
-    welcomeBack: 'Bienvenido de vuelta',
   },
   pt: {
     title: 'Loja — DiptoKill-BT®',
@@ -51,9 +46,6 @@ const t = {
     cartItems: 'itens no seu carrinho',
     checkout: 'Finalizar compra',
     continueShopping: 'Continuar comprando',
-    ageVerify: 'Verificação de idade',
-    ageMsg: 'Para realizar compras em nossa loja online você deve ser maior de 18 anos.',
-    confirmAge: 'Sou maior de 18 anos',
     productNotAvailable: 'Produto não disponível',
     outOfStock: 'Sem estoque',
     addToCart: 'Adicionar ao carrinho',
@@ -66,8 +58,6 @@ const t = {
     shippingInterior: 'Entrega para o interior: AR$ 4.500 (grátis a partir de AR$ 25.000)',
     paymentTransfer: 'Transferência bancária (10% desconto)',
     paymentMercadoPago: 'Mercado Pago (cartões e boleto)',
-    ageVerified: 'Idade verificada',
-    welcomeBack: 'Bem-vindo de volta',
   },
 }[locale];
 
@@ -98,8 +88,6 @@ const structuredData = {
   },
 };
 
-const ageVerified = false; // se resuelve en el navegador
-
 ---
 
 <BaseLayout
@@ -109,27 +97,6 @@ const ageVerified = false; // se resuelve en el navegador
   structuredData={structuredData}
 >
   <Header locale={locale} currentPath={Astro.url.pathname} />
-
-  <!-- Age verification modal (if not verified) -->
-  {!ageVerified && (
-    <div id="age-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
-      <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
-        <div class="text-center">
-          <div class="w-16 h-16 rounded-full bg-primary-50 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-          <h2 class="text-xl font-bold text-gray-900 mb-2">{t.ageVerify}</h2>
-          <p class="text-gray-600 mb-6">{t.ageMsg}</p>
-          <button
-            id="age-confirm"
-            class="w-full btn btn-primary py-3 text-sm"
-          >
-            {t.confirmAge}
-          </button>
-        </div>
-      </div>
-    </div>
-  )}
 
   <!-- Hero -->
   <section class="relative section py-20 lg:py-32 bg-gray-50">
@@ -151,18 +118,9 @@ const ageVerified = false; // se resuelve en el navegador
             {t.heroSubtitle}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 pt-6">
-            {!ageVerified ? (
-              <button
-                id="age-confirm-hero"
-                class="w-full sm:w-auto btn btn-lg btn-primary"
-              >
-                {t.confirmAge}
-              </button>
-            ) : (
-              <a href="#productos" class="w-full sm:w-auto btn btn-lg btn-primary">
-                Ver productos →
-              </a>
-            )}
+            <a href="#productos" class="w-full sm:w-auto btn btn-lg btn-primary">
+              Ver productos →
+            </a>
             <a href="https://wa.me/5491171102222?text=Hola! Quisiera hacer un pedido de DiptoKill-Bt®" class="w-full sm:w-auto btn btn-lg btn-outline" target="_blank" rel="noopener noreferrer">
               Pedir por WhatsApp
             </a>
@@ -336,21 +294,6 @@ const ageVerified = false; // se resuelve en el navegador
   <Footer locale={locale} />
 
   <script>
-    // Age verification
-    const ageModal = document.getElementById('age-modal');
-    const ageConfirm = document.getElementById('age-confirm');
-    const ageConfirmHero = document.getElementById('age-confirm-hero');
-
-    function verifyAge() {
-      localStorage.setItem('diptokill-age-verified', 'true');
-      if (ageModal) ageModal.classList.add('hidden');
-    }
-
-    if (localStorage.getItem('diptokill-age-verified') === 'true' && ageModal) ageModal.classList.add('hidden');
-
-    if (ageConfirm) ageConfirm.addEventListener('click', verifyAge);
-    if (ageConfirmHero) ageConfirmHero.addEventListener('click', verifyAge);
-
     // Cart sidebar
     const cartToggle = document.getElementById('cart-toggle');
     const cartSidebar = document.getElementById('cart-sidebar');

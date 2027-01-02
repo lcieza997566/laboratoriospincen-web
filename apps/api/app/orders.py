@@ -47,8 +47,6 @@ def create_order(db: Session, s: Settings, data: dict[str, Any]) -> tuple[Order,
         errors["email"] = "El email es obligatorio."
     if not customer.get("phone", "").strip():
         errors["phone"] = "El teléfono es obligatorio."
-    if int(customer.get("age", 0)) < 18:
-        errors["age"] = "Debés ser mayor de 18 años para comprar."
     if not items:
         errors["items"] = "El carrito no puede estar vacío."
     if not data.get("privacy_accepted", False):
@@ -72,7 +70,8 @@ def create_order(db: Session, s: Settings, data: dict[str, Any]) -> tuple[Order,
         access_token_hash=access_token_hash,
         first_names=customer["first_names"].strip(),
         last_names=customer["last_names"].strip(),
-        age=int(customer["age"]),
+        # Keep the legacy non-null SQLite column; zero means age was not collected.
+        age=int(customer.get("age") or 0),
         email=customer["email"].strip().lower(),
         phone=customer["phone"].strip(),
         street=address.get("street", "").strip(),
@@ -115,6 +114,7 @@ def anonymize(order: Order) -> None:
     order.last_names = "[ANONIMIZADO]"
     order.email = ""
     order.phone = ""
+    order.age = 0
     order.street = ""
     order.city = ""
     order.province = ""

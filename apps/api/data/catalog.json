@@ -18,7 +18,7 @@
       ],
       "category": "biolarvicidas",
       "tags": ["dengue", "mosquito", "larvicida", "biologico"],
-      "stock": 500,
+      "stock": 5000,
       "active": true,
       "featured": true,
       "requiresAgeVerification": true,
